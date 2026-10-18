@@ -1,3 +1,4 @@
+import { BadgeCheck } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search as SearchIcon, Mic, MicOff, X, Loader2, Clock, User, Music, Disc, Radio, Play, MoreVertical, Plus, Download, ListPlus, ArrowLeft, Check } from "lucide-react";
@@ -461,7 +462,7 @@ export default function Search() {
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="sticky top-0 z-30 bg-secondary px-2 pt-3 pb-2 lg:bg-background/85 lg:px-3 lg:backdrop-blur-xl"
+        className="sticky top-0 z-30 bg-background px-2 pt-3 pb-2 lg:bg-background/85 lg:px-3 lg:backdrop-blur-xl"
       >
         <div className="p-1">
           <div className="flex items-center gap-3">
@@ -599,7 +600,7 @@ export default function Search() {
                         }}>
                         <img src={ar.avatar || '/placeholder.svg'} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full bg-muted/30 object-cover" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-normal leading-tight text-foreground">{ar.name}</p>
+                          <p className="flex items-center gap-1 truncate text-[16px] font-normal leading-tight text-foreground">{ar.name}<BadgeCheck className="h-4 w-4 shrink-0 text-primary" /></p>
                           <p className="mt-1 truncate text-[13px] text-muted-foreground">Artist</p>
                         </div>
                       </motion.div>

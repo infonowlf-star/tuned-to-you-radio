@@ -157,7 +157,8 @@ export default function Home() {
 
   return (
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
-      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl lg:bg-background-elevated/90">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[340px]" style={{ background: "var(--gradient-hero)" }} />
+      <header className="sticky top-0 z-30 bg-background/60 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none">
         <div className="px-4 pb-3 pt-9 lg:px-8 lg:pb-3 lg:pt-5">
           <div className="flex items-center justify-between gap-3">
             <HomeFilterPills value={filter} onChange={setFilter} />
@@ -167,6 +168,7 @@ export default function Home() {
       </header>
 
       <main className="relative space-y-4 px-4 pt-2 lg:space-y-8 lg:px-8 lg:pt-2">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground lg:text-3xl">{greeting()}</h1>
         <QuickAccessGrid />
         {visibleSections.map((section) => (
           <div key={section.id} className="space-y-4">
@@ -197,4 +199,9 @@ function CardStyleToggle() {
       {style === "spotify" ? "Spotify cards" : "Classic cards"}
     </button>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
