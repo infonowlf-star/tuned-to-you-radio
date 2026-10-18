@@ -1046,7 +1046,7 @@ export function GlobalAudioPlayer() {
   }, [isPlaying, youtubeId, usePipedAudio, useNativeAudio]);
 
   useEffect(() => {
-    lastDeckStatus = { active: activeDeck, tail: tail?.deck ?? null, activeTitle: currentTrack?.title };
+    lastDeckStatus = { decks: {} as any, active: activeDeck, tail: tail?.deck ?? null, activeTitle: currentTrack?.title };
     window.dispatchEvent(new CustomEvent("deck-status", { detail: lastDeckStatus }));
   }, [activeDeck, tail, currentTrack?.title]);
 
