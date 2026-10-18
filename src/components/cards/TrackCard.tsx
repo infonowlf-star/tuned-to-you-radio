@@ -102,7 +102,7 @@ export function TrackCard({ track, index, showIndex, contextTracks, download, hi
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
-            {(downloadModeOn || download) && (
+            {false && (downloadModeOn || download) && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -204,7 +204,7 @@ export function TrackCard({ track, index, showIndex, contextTracks, download, hi
                     });
                     if (ok) sonnerToast.success("Saved to your device", { id });
                     else sonnerToast.error("Download failed", { id });
-                  }} className="flex w-full items-center gap-3 px-3 py-2 text-xs text-foreground hover:bg-muted/20">
+                  }} className="hidden w-full items-center gap-3 px-3 py-2 text-xs text-foreground hover:bg-muted/20">
                     <Database className="h-3.5 w-3.5 text-muted-foreground" />Download
                   </button>
                 </motion.div>

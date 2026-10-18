@@ -169,7 +169,7 @@ function SongActionsMenu({ track, open, onToggle, onClose, onAddToPlaylist }: {
                   if (ok) toast.success("Saved to your device", { id });
                   else toast.error("Download failed", { id });
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted/20"
+                className="hidden w-full items-center gap-3 px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted/20"
               >
                 <Download className="h-3.5 w-3.5 text-muted-foreground" />Download
               </button>

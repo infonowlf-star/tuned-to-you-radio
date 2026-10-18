@@ -41,7 +41,14 @@ export function DesktopSidebar() {
   }, [location.pathname]);
 
   return (
-    <aside className="hidden h-full min-h-0 w-[260px] shrink-0 flex-col lg:flex xl:w-[280px] 2xl:w-[300px]">
+    <aside className="hidden h-full min-h-0 w-[260px] shrink-0 flex-col gap-2 lg:flex xl:w-[280px] 2xl:w-[300px]">
+      <nav className="rounded-lg bg-background-elevated px-2 py-2">
+        {primary.slice(0, 2).map(({ path, label, icon: Icon }) => (
+          <NavLink key={path} to={path} className={({ isActive }) => cn("flex items-center gap-4 rounded-md px-3 py-2.5 text-[15px] font-bold transition-colors", isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            <Icon className="h-6 w-6" /> {label}
+          </NavLink>
+        ))}
+      </nav>
       <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg bg-background-elevated px-2 pb-6 pt-3">
         <div className="mb-3 flex items-center justify-between px-2">
           <NavLink to="/library" className="flex items-center gap-3 text-[15px] font-bold text-foreground"><Library className="h-6 w-6" /> Your Library</NavLink>
@@ -49,8 +56,8 @@ export function DesktopSidebar() {
             <Plus className="h-4 w-4" />
           </Button>
         </div>
-        <div className="mb-3 flex gap-2 px-2">
-          {[{ l: "Playlists", p: "/library" }, { l: "By you", p: "/recently-played" }].map((c, i) => (
+        <div className="mb-3 flex flex-wrap gap-2 px-2">
+          {[{ l: "Playlists", p: "/library" }, { l: "Podcasts & Shows", p: "/podcasts" }, { l: "Albums", p: "/library" }, { l: "Artists", p: "/library" }].map((c, i) => (
             <button key={c.l} onClick={() => navigate(c.p)} className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors", i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted")}>{c.l}</button>
           ))}
         </div>

@@ -80,13 +80,13 @@ export function DesktopTopBar() {
   return (
     <header className="hidden h-16 shrink-0 items-center gap-2 bg-background px-4 lg:flex">
       <AppLogo className="h-9 w-9 rounded-full" />
-      <div className="flex flex-1 items-center justify-center gap-2">
+      <div className="flex flex-1 items-center justify-start gap-2 pl-2">
         <button
           onClick={() => navigate("/home")}
           aria-label="Home"
-          className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform hover:scale-105", onHome ? "text-foreground" : "text-muted-foreground")}
+          className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform hover:scale-105", onHome ? "text-foreground" : "text-muted-foreground")}
         >
-          <Home className="h-7 w-7" fill={onHome ? "currentColor" : "none"} />
+          <Home className="h-6 w-6" fill={onHome ? "currentColor" : "none"} />
         </button>
         <div ref={boxRef} className="relative w-full max-w-[480px]">
           <div className={cn("flex h-12 w-full items-center gap-3 rounded-full bg-secondary px-4 transition-shadow hover:bg-muted", open && rows.length ? "ring-2 ring-foreground" : "focus-within:ring-2 focus-within:ring-foreground")}>
@@ -125,7 +125,7 @@ export function DesktopTopBar() {
                   const head = r.text.slice(0, debouncedQuery.length);
                   return (
                     <button key={`s-${r.text}`} onMouseEnter={() => setActive(i)} onClick={() => choose(r)} className={cn("flex w-full items-center gap-4 rounded-md px-2 py-2 text-left", hl)}>
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center"><Search className="h-5 w-5 text-muted-foreground" /></span>
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary"><Search className="h-5 w-5 text-muted-foreground" /></span>
                       <span className="truncate text-[15px] text-foreground"><b>{head}</b>{r.text.slice(head.length)}</span>
                     </button>
                   );
