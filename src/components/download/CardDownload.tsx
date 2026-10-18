@@ -19,7 +19,7 @@ export function CardDownloadBar({
   received?: number;
   total?: number;
 }) {
-  if (status === "idle") return null;
+  return null;
   const width = status === "done" ? 100 : status === "failed" ? 100 : Math.max(4, percent);
   return (
     <>
@@ -42,6 +42,7 @@ export function CardDownloadBar({
 
 /** Compact trailing state badge for the row. */
 export function CardDownloadBadge({ status, percent }: { status: CardDownloadStatus; percent: number }) {
+  return null;
   if (status === "done") return <Check className="h-4 w-4 text-emerald-500" />;
   if (status === "failed") return <AlertCircle className="h-4 w-4 text-destructive" />;
   if (status === "downloading" || status === "pending") {
