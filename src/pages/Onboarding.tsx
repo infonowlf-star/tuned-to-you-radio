@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
@@ -12,7 +12,15 @@ import {
   ArrowRight,
   Loader2,
   Search,
+  RotateCcw,
 } from "lucide-react";
+
+const GENRE_EMOJI: Record<string, string> = {
+  "Hip-Hop": "🎤", "Hip Hop": "🎤", "Rap/Hip Hop": "🎤", Rap: "🎤", Pop: "💖", "R&B": "🎷", Rock: "🎸",
+  Electronic: "⚡", Dance: "💃", Afrobeats: "🥁", Afro: "🥁", Indie: "🌿", Alternative: "🌿", Jazz: "🎺",
+  Classical: "🎻", Country: "🤠", Reggae: "🌴", Metal: "🤘", Latin: "💃", "K-Pop": "🌸", "Lo-fi": "☕",
+  Gospel: "✨", Soul: "🎙️", Blues: "🎷", Amapiano: "🎹", Reggaeton: "🔥", Folk: "🪕",
+};
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
@@ -293,6 +301,24 @@ export default function Onboarding() {
   const [loadingArtists, setLoadingArtists] = useState(false);
   const [loadingSimilar, setLoadingSimilar] = useState(false);
   const [artistsError, setArtistsError] = useState(false);
+  const [genreQuery, setGenreQuery] = useState("");
+  const [radarSeed, setRadarSeed] = useState(0);
+  const radarNodes = useMemo(() => {
+    if (artists.length === 0) return [];
+    const per = 9;
+    const start = (radarSeed * per) % artists.length;
+    const pool = [...artists.slice(start), ...artists.slice(0, start)].slice(0, per);
+    // keep selected ones visible
+    const sel = selectedArtists.filter((s) => !pool.some((p) => p.id === s.id)).slice(0, 2);
+    const list = [...sel, ...pool].slice(0, per);
+    const off = Math.random() * Math.PI * 2;
+    return list.map((a, i) => {
+      const ring = i % 3 === 0 ? 20 : i % 3 === 1 ? 35 : 47;
+      const ang = off + (i / list.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      return { a, x: 50 + Math.cos(ang) * ring, y: 50 + Math.sin(ang) * ring };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artists, radarSeed]);
   const [notifPrefs, setNotifPrefs] = useState({
     newReleases: true,
     artistUpdates: true,
@@ -565,34 +591,32 @@ export default function Onboarding() {
                   Pick the genres that shape how you listen, then we’ll build a feed around them.
                 </p>
 
-                <div className="mt-6 grid flex-1 grid-cols-2 gap-3 overflow-y-auto pb-2 pr-1 md:grid-cols-4">
-                  {GENRES.map((g) => {
+                <div className="mt-4 flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-3 py-2">
+                  <Search className="h-3.5 w-3.5 text-muted-foreground" />
+                  <input
+                    value={genreQuery}
+                    onChange={(e) => setGenreQuery(e.target.value)}
+                    placeholder="Search genres..."
+                    className="w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+                  />
+                </div>
+                <div className="mt-4 flex flex-1 flex-wrap content-start gap-2 overflow-y-auto pb-2">
+                  {GENRES.filter((g) => g.name.toLowerCase().includes(genreQuery.toLowerCase())).map((g) => {
                     const active = selectedGenres.some((x) => x.id === g.id);
                     return (
                       <motion.button
                         key={g.id}
-                        whileTap={{ scale: 0.98 }}
+                        whileTap={{ scale: 0.95 }}
                         onClick={() => toggleGenre(g)}
-                        className={`group relative h-28 overflow-hidden rounded-[22px] border bg-gradient-to-br ${g.gradient} p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 ${
+                        className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
                           active
-                            ? "border-primary/60 ring-2 ring-primary/40 shadow-[0_18px_40px_rgba(244,63,94,0.18)]"
-                            : "border-white/10 hover:border-white/20 hover:translate-y-[-1px]"
+                            ? "border-primary bg-primary/20 text-foreground shadow-[0_0_15px_hsl(var(--primary)/0.3)]"
+                            : "border-border bg-secondary/60 text-foreground/85 hover:border-primary/40"
                         }`}
                       >
-                        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05),rgba(0,0,0,0.52))]" />
-                        <div className="relative z-10 flex h-full flex-col justify-between">
-                          <span className="text-base font-black tracking-tight text-white drop-shadow-sm md:text-lg">
-                            {g.name}
-                          </span>
-                          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/75">
-                            {active ? "Selected" : "Discover"}
-                          </span>
-                        </div>
-                        {active && (
-                          <span className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-                            <Check className="h-4 w-4" />
-                          </span>
-                        )}
+                        <span>{GENRE_EMOJI[g.name] ?? "🎵"}</span>
+                        {g.name}
+                        {active && <Check className="h-3 w-3 text-primary" />}
                       </motion.button>
                     );
                   })}
@@ -674,56 +698,74 @@ export default function Onboarding() {
                   }}
                 />
 
-                <div className="mt-4 grid flex-1 grid-cols-2 gap-3 overflow-y-auto pb-2 pr-1 md:grid-cols-4">
+                <div className="mt-4 flex flex-1 items-center justify-center">
                   {loadingArtists ? (
-                    Array.from({ length: 12 }).map((_, i) => (
-                      <div key={i} className="shimmer aspect-[0.9] rounded-[22px] bg-muted/40" />
-                    ))
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   ) : artistsError || artists.length === 0 ? (
-                    <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-secondary/20 p-6 text-center">
-                      <p className="text-sm font-semibold text-foreground">Couldn't load artists</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Check your connection and try again.</p>
+                    <div className="flex flex-col items-center p-6 text-center">
+                      <p className="text-xs font-semibold text-foreground">Couldn't load artists</p>
                       <button
                         onClick={loadArtists}
-                        className="mt-4 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
+                        className="mt-3 rounded-full bg-primary px-4 py-1.5 text-[11px] font-semibold text-primary-foreground"
                       >
                         Retry
                       </button>
                     </div>
                   ) : (
-                    artists.map((a) => {
-                      const active = selectedArtists.some((x) => x.id === a.id);
-                      return (
-                        <motion.button
-                          key={a.id}
-                          whileTap={{ scale: 0.97 }}
-                          onClick={() => toggleArtist(a)}
-                          className="flex flex-col items-center gap-2 text-center"
-                        >
-                          <div
-                            className={`relative aspect-square w-full overflow-hidden rounded-[22px] border transition-all ${
-                              active ? "border-primary ring-2 ring-primary/40 shadow-[0_16px_34px_rgba(244,63,94,0.14)]" : "border-white/10"
-                            }`}
+                    <div className="relative aspect-square w-full max-w-[340px]">
+                      {[100, 70, 40].map((s) => (
+                        <div
+                          key={s}
+                          className="absolute rounded-full border border-border/60"
+                          style={{ width: `${s}%`, height: `${s}%`, left: `${(100 - s) / 2}%`, top: `${(100 - s) / 2}%` }}
+                        />
+                      ))}
+                      {radarNodes.map(({ a, x, y }, i) => {
+                        const active = selectedArtists.some((s) => s.id === a.id);
+                        return (
+                          <motion.button
+                            key={`${radarSeed}-${a.id}`}
+                            initial={{ opacity: 0, scale: 0.4 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: i * 0.04, type: "spring", stiffness: 260, damping: 20 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={() => toggleArtist(a)}
+                            className="absolute flex w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+                            style={{ left: `${x}%`, top: `${y}%` }}
                           >
-                            {a.picture ? (
-                              <img src={a.picture} alt={a.name} className="h-full w-full object-cover" loading="lazy" />
-                            ) : (
-                              <div className="h-full w-full bg-secondary" />
-                            )}
-                            {active && (
-                              <div className="absolute inset-0 flex items-center justify-center bg-primary/45 backdrop-blur-[1px]">
-                                <Check className="h-5 w-5 text-primary-foreground" />
-                              </div>
-                            )}
-                          </div>
-                          <span className="line-clamp-2 w-full text-[11px] font-semibold leading-tight text-foreground/90">
-                            {a.name}
-                          </span>
-                        </motion.button>
-                      );
-                    })
+                            <div
+                              className={`relative h-12 w-12 overflow-hidden rounded-full border-2 transition-all md:h-14 md:w-14 ${
+                                active ? "border-primary shadow-[0_0_16px_hsl(var(--primary)/0.5)]" : "border-border"
+                              }`}
+                            >
+                              {a.picture ? (
+                                <img src={a.picture} alt={a.name} className="h-full w-full object-cover" loading="lazy" />
+                              ) : (
+                                <div className="h-full w-full bg-secondary" />
+                              )}
+                              {active && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-primary/50">
+                                  <Check className="h-4 w-4 text-primary-foreground" />
+                                </div>
+                              )}
+                            </div>
+                            <span className="line-clamp-1 w-full text-center text-[9px] font-semibold text-foreground/90">
+                              {a.name}
+                            </span>
+                          </motion.button>
+                        );
+                      })}
+                      <button
+                        onClick={() => setRadarSeed((s) => s + 1)}
+                        className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-primary/40 bg-primary/20 text-primary transition-transform hover:scale-105 active:scale-95"
+                        aria-label="Refresh artists"
+                      >
+                        <RotateCcw className="h-5 w-5" />
+                      </button>
+                    </div>
                   )}
                 </div>
+                <p className="mt-2 text-center text-[10px] text-muted-foreground">Tap the center to see more artists</p>
 
                 <button
                   disabled={selectedArtists.length < 3}
