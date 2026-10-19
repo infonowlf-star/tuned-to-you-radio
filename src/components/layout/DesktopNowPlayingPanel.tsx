@@ -1,6 +1,6 @@
 import { rightPanelPref } from "@/hooks/useUiPrefs";
 import { useState } from "react";
-import { EyeOff, Eye, ListMusic, Maximize2, X } from "lucide-react";
+import { EyeOff, Eye, ListMusic, Maximize2, X, ChevronRight } from "lucide-react";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
 import { AboutArtistCard } from "@/components/nowplaying/AboutArtistCard";
 import { getCachedYouTubeId } from "@/components/player/GlobalAudioPlayer";
@@ -20,10 +20,13 @@ export function DesktopNowPlayingPanel() {
 
   if (panelOpen !== "open") return null;
   return (
-    <aside className="custom-scrollbar hidden h-full min-h-0 w-[320px] shrink-0 overflow-y-auto rounded-md border-0 bg-background-elevated p-4 outline-none xl:block 2xl:w-[360px]">
+    <aside className="custom-scrollbar hidden h-full min-h-0 w-[280px] shrink-0 overflow-y-auto rounded-lg border-0 bg-background-elevated p-4 outline-none xl:block 2xl:w-[320px]">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-foreground">Now playing</h2>
+        <h2 className="truncate text-sm font-bold text-foreground">{currentTrack?.title || "Now playing"}</h2>
         <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => rightPanelPref.set("closed")} aria-label="Hide side panel">
+          <ChevronRight className="h-4 w-4" />
+        </Button>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleHidden} aria-pressed={hidden} aria-label={hidden ? "Show queue" : "Hide queue"}>
           {hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
         </Button>
@@ -58,7 +61,7 @@ export function DesktopNowPlayingPanel() {
             />
           </div>
           <div className="mt-3 min-w-0">
-            <p className="truncate text-2xl font-bold text-foreground">{currentTrack.title}</p>
+            <p className="truncate text-lg font-bold text-foreground">{currentTrack.title}</p>
             <p className="truncate text-sm text-muted-foreground">{currentTrack.artist}</p>
             {currentTrack.album && <p className="mt-0.5 truncate text-xs text-muted-foreground">{currentTrack.album}</p>}
           </div>
