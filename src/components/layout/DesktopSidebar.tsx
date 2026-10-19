@@ -41,7 +41,7 @@ export function DesktopSidebar() {
   }, [location.pathname]);
 
   return (
-    <aside className="hidden h-full min-h-0 w-[260px] shrink-0 flex-col gap-2 lg:flex xl:w-[280px] 2xl:w-[300px]">
+    <aside className="hidden h-full min-h-0 w-[220px] shrink-0 flex-col gap-2 lg:flex xl:w-[240px] 2xl:w-[260px]">
       <nav className="rounded-lg bg-background-elevated px-2 py-2">
         {primary.slice(0, 2).map(({ path, label, icon: Icon }) => (
           <NavLink key={path} to={path} className={({ isActive }) => cn("flex items-center gap-4 rounded-md px-3 py-2.5 text-[15px] font-bold transition-colors", isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>

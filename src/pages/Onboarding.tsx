@@ -537,9 +537,9 @@ export default function Onboarding() {
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.6, ease: "easeOut" }}
-                  className="mb-7 flex h-24 w-24 items-center justify-center rounded-[28px] border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-[#1b4d3e] shadow-[0_20px_50px_rgba(170,255,200,0.18)]"
+                  className="mb-5 flex h-16 w-16 items-center justify-center rounded-[28px] border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-[#1b4d3e] shadow-[0_20px_50px_rgba(170,255,200,0.18)]"
                 >
-                  <Music2 className="h-11 w-11 text-white" />
+                  <Music2 className="h-7 w-7 text-white" />
                 </motion.div>
 
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
@@ -547,15 +547,15 @@ export default function Onboarding() {
                   Curated for your taste
                 </div>
 
-                <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Routenet</h1>
-                <p className="mt-4 max-w-md text-base font-medium leading-relaxed text-muted-foreground">
+                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Routenet</h1>
+                <p className="mt-3 max-w-md text-xs font-medium leading-relaxed text-muted-foreground">
                   Discover music that fits your world—tailored by genre, mood, and the artists you actually love.
                 </p>
 
                 <div className="mt-10 w-full space-y-3">
                   <button
                     onClick={() => goto("genres")}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-[0_14px_32px_rgba(244,63,94,0.32)] transition-transform hover:scale-[1.01] active:scale-95"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-[0_14px_32px_rgba(244,63,94,0.32)] transition-transform hover:scale-[1.01] active:scale-95"
                   >
                     Get Started <ArrowRight className="h-4 w-4" />
                   </button>
@@ -582,12 +582,12 @@ export default function Onboarding() {
             {step === "genres" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Step 1</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 1</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
                     Choose your sound
                   </h1>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Pick the genres that shape how you listen, then we’ll build a feed around them.
                 </p>
 
@@ -625,7 +625,7 @@ export default function Onboarding() {
                 <button
                   disabled={selectedGenres.length < 1}
                   onClick={() => goto("subgenres")}
-                  className="mt-4 h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-all disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-all disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Continue ({selectedGenres.length} selected)
                 </button>
@@ -635,12 +635,12 @@ export default function Onboarding() {
             {step === "subgenres" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Step 2</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 2</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
                     Fine-tune your taste
                   </h1>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Choose the scene or sound that best matches your vibe.
                 </p>
 
@@ -657,7 +657,7 @@ export default function Onboarding() {
                           key={s}
                           whileTap={{ scale: 0.96 }}
                           onClick={() => toggleSubgenre(s)}
-                          className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                             active
                               ? "border-primary bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(244,63,94,0.28)]"
                               : "border-white/10 bg-secondary/50 text-foreground hover:border-primary/40 hover:text-white"
@@ -672,7 +672,7 @@ export default function Onboarding() {
 
                 <button
                   onClick={() => goto("artists")}
-                  className="mt-4 h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 >
                   {selectedSubgenres.length > 0 ? `Continue (${selectedSubgenres.length})` : "Skip for now"}
                 </button>
@@ -682,10 +682,10 @@ export default function Onboarding() {
             {step === "artists" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Step 3</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">Follow the artists you love</h1>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 3</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">Follow the artists you love</h1>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Pick people you stream often or want to hear more from.
                 </p>
 
@@ -770,7 +770,7 @@ export default function Onboarding() {
                 <button
                   disabled={selectedArtists.length < 3}
                   onClick={() => goto("similar")}
-                  className="mt-4 h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-all disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-all disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Continue ({selectedArtists.length}/3)
                 </button>
@@ -780,10 +780,10 @@ export default function Onboarding() {
             {step === "similar" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Step 4</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">More like these</h1>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 4</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">More like these</h1>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Add a few more artists to tighten the recommendations.
                 </p>
 
@@ -825,7 +825,7 @@ export default function Onboarding() {
 
                 <button
                   onClick={() => goto("notifications")}
-                  className="mt-4 h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 >
                   Continue
                 </button>
@@ -834,14 +834,14 @@ export default function Onboarding() {
 
             {step === "notifications" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
-                <div className="mx-auto mb-6 mt-4 flex h-20 w-20 items-center justify-center rounded-[24px] bg-primary/10 text-primary ring-1 ring-primary/20">
-                  <Bell className="h-9 w-9" />
+                <div className="mx-auto mb-6 mt-4 flex h-14 w-14 items-center justify-center rounded-[24px] bg-primary/10 text-primary ring-1 ring-primary/20">
+                  <Bell className="h-6 w-6" />
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Preferences</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">Stay in the loop</h1>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Preferences</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">Stay in the loop</h1>
                 </div>
-                <p className="mt-3 text-center text-sm text-muted-foreground">
+                <p className="mt-2 text-center text-xs text-muted-foreground">
                   Only the updates that matter to you, with full control any time.
                 </p>
 
@@ -857,9 +857,9 @@ export default function Onboarding() {
                       onClick={() =>
                         setNotifPrefs((p) => ({ ...p, [opt.key]: !p[opt.key as keyof typeof p] }))
                       }
-                      className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-secondary/30 p-4 text-left transition-colors hover:border-primary/30"
+                      className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-secondary/30 p-3 text-left transition-colors hover:border-primary/30"
                     >
-                      <span className="text-sm font-semibold text-foreground/90">{opt.label}</span>
+                      <span className="text-xs font-semibold text-foreground/90">{opt.label}</span>
                       <span
                         className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${
                           notifPrefs[opt.key as keyof typeof notifPrefs] ? "bg-primary" : "bg-muted"
@@ -877,7 +877,7 @@ export default function Onboarding() {
 
                 <button
                   onClick={() => goto("mood")}
-                  className="mt-auto h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  className="mt-auto h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 >
                   Continue
                 </button>
@@ -887,12 +887,12 @@ export default function Onboarding() {
             {step === "mood" && (
               <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Step 5</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 5</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
                     What are you in the mood for?
                   </h1>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Pick the vibe you want to hear right now and let the rest of the day follow.
                 </p>
 
@@ -931,7 +931,7 @@ export default function Onboarding() {
 
                 <button
                   onClick={() => goto("done")}
-                  className="mt-4 h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 >
                   Continue
                 </button>
@@ -944,18 +944,18 @@ export default function Onboarding() {
                   initial={{ scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", damping: 12 }}
-                  className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary/90 to-[#2b4b3b] shadow-[0_20px_50px_rgba(244,63,94,0.28)]"
+                  className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary/90 to-[#2b4b3b] shadow-[0_20px_50px_rgba(244,63,94,0.28)]"
                 >
-                  <Sparkles className="h-10 w-10 text-white" />
+                  <Sparkles className="h-7 w-7 text-white" />
                 </motion.div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Ready</p>
-                <h1 className="mt-3 text-3xl font-black tracking-tight">You’re all set</h1>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Ready</p>
+                <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">You’re all set</h1>
+                <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
                   Your recommendations are now tuned around the music you actually like.
                 </p>
                 <button
                   onClick={finish}
-                  className="mt-10 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-[0_14px_32px_rgba(244,63,94,0.28)]"
+                  className="mt-10 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-[0_14px_32px_rgba(244,63,94,0.28)]"
                 >
                   Start Listening <ArrowRight className="h-4 w-4" />
                 </button>
