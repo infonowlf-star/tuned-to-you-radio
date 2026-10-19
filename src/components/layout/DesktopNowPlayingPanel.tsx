@@ -22,8 +22,11 @@ export function DesktopNowPlayingPanel() {
   return (
     <aside className="custom-scrollbar hidden h-full min-h-0 w-[280px] shrink-0 overflow-y-auto rounded-lg border-0 bg-background-elevated p-4 outline-none xl:block 2xl:w-[320px]">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-foreground">Now playing</h2>
+        <h2 className="truncate text-sm font-bold text-foreground">{currentTrack?.title || "Now playing"}</h2>
         <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => rightPanelPref.set("closed")} aria-label="Hide side panel">
+          <ChevronRight className="h-4 w-4" />
+        </Button>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleHidden} aria-pressed={hidden} aria-label={hidden ? "Show queue" : "Hide queue"}>
           {hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
         </Button>

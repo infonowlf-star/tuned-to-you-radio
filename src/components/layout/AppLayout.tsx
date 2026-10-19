@@ -45,7 +45,16 @@ export function AppLayout({ children }: AppLayoutProps) {
       {!hideChrome && <DesktopTopBar />}
       <div className="flex min-h-0 flex-1 lg:gap-2 lg:px-2 lg:pb-2">
         {!hideChrome && <DesktopSidebar />}
-        <div className="flex min-w-0 flex-1 flex-col lg:overflow-hidden lg:rounded-lg lg:bg-background-elevated">
+        <div className="relative flex min-w-0 flex-1 flex-col lg:overflow-hidden lg:rounded-lg lg:bg-background-elevated">
+          {!hideChrome && !panelOpen && (
+            <button
+              onClick={() => rightPanelPref.set("open")}
+              aria-label="Show side panel"
+              className="absolute right-2 top-2 z-40 hidden h-8 w-8 items-center justify-center rounded-full bg-background/70 text-muted-foreground backdrop-blur transition-colors hover:text-foreground xl:flex"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
           <main className={`custom-scrollbar relative min-h-0 flex-1 lg:overflow-y-auto ${currentTrack && !hideMiniplayer ? "pb-28 lg:pb-0" : "pb-14 lg:pb-0"}`}>
             {lyricsOpen ? (
               <>
@@ -57,15 +66,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             )}
           </main>
         </div>
-        {!hideChrome && (
-          <button
-            onClick={() => rightPanelPref.set(panelOpen ? "closed" : "open")}
-            aria-label={panelOpen ? "Hide side panel" : "Show side panel"}
-            className="hidden w-5 shrink-0 items-center justify-center self-center rounded-full bg-background-elevated py-6 text-muted-foreground transition-colors hover:text-foreground xl:flex"
-          >
-            {panelOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </button>
-        )}
         {!hideChrome && <DesktopNowPlayingPanel />}
       </div>
       
