@@ -169,6 +169,20 @@ export default function Home() {
 
       <main className="relative space-y-4 px-4 pt-2 lg:space-y-8 lg:px-8 lg:pt-2">
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground lg:text-3xl">{greeting()}</h1>
+        {history[0] && (
+          <section className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card p-3 lg:hidden">
+            <img src={history[0].artwork || "/placeholder.svg"} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Continue listening</p>
+              <p className="truncate text-sm font-bold text-foreground">{history[0].title}</p>
+              <p className="truncate text-xs text-muted-foreground">{history[0].artist}</p>
+              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 rounded-full bg-primary" /></div>
+            </div>
+            <button onClick={() => handlePlay(history[0], history)} aria-label="Play" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
+              <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
+            </button>
+          </section>
+        )}
         <QuickAccessGrid />
         {visibleSections.map((section) => (
           <div key={section.id} className="space-y-4">
