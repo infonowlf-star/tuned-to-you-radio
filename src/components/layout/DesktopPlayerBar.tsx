@@ -19,7 +19,7 @@ export function DesktopPlayerBar() {
   const navigate = useNavigate();
   const {
     currentTrack, isPlaying, togglePlay, next, previous, progress, duration,
-    seek, shuffle, toggleShuffle, repeat, toggleRepeat,
+    seek, shuffle, toggleShuffle, repeat, toggleRepeat, canRecall, recall,
   } = usePlayer();
 
   const [liked, setLiked] = useState(false);

@@ -7,6 +7,8 @@ import { useDebouncedSearch, useSearchMusic, useUnifiedTrackSearch } from "@/hoo
 import { usePlayer } from "@/context/PlayerContext";
 import type { Track } from "@/data/mockData";
 import { cn } from "@/lib/utils";
+import { DesktopSyncModal } from "@/components/player/DesktopSyncModal";
+import { QrCode } from "lucide-react";
 
 type Row =
   | { kind: "suggest"; text: string }
@@ -161,6 +163,8 @@ export function DesktopTopBar() {
       <button onClick={() => navigate("/settings")} className="hidden items-center gap-1.5 px-2 text-sm font-bold text-muted-foreground hover:text-foreground xl:flex">
         <ArrowDownCircle className="h-4 w-4" /> Install App
       </button>
+      <button aria-label="Sync with phone" title="Scan with your phone to sync" onClick={() => window.dispatchEvent(new Event("open-desktop-sync"))} className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:text-foreground"><QrCode className="h-5 w-5" /></button>
+      <DesktopSyncModal />
       <button aria-label="What's new" className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:text-foreground"><Bell className="h-5 w-5" /></button>
       <button aria-label="Friend activity" className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:text-foreground"><Users className="h-5 w-5" /></button>
       <button
