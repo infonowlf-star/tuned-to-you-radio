@@ -12,6 +12,7 @@ import { useOnboardingPrefs } from "@/hooks/useOnboardingPrefs";
 import { useLikedSongs, likedSongToTrack } from "@/hooks/useLikedSongs";
 import { useListeningHistory } from "@/hooks/useListeningHistory";
 import { toTitleCase } from "@/utils/toTitleCase";
+import { PhoneSyncScanner } from "@/components/player/PhoneSyncScanner";
 
 /** Persist followed artists back into onboarding prefs (local + profile row). */
 async function saveFollowedArtists(artists: string[]) {
@@ -38,6 +39,7 @@ export default function Profile() {
   const [profile, setProfile] = useState<{ display_name: string | null; avatar_url: string | null } | null>(null);
   const [followed, setFollowed] = useState<string[]>([]);
   const [addOpen, setAddOpen] = useState(false);
+  const syncPin = (() => { try { return new URLSearchParams(window.location.hash.split("?")[1] || "").get("sync"); } catch { return null; } })();
 
   const { data: playlists } = useQuery({ queryKey: ["user-playlists"], queryFn: getUserPlaylists });
 
@@ -120,6 +122,7 @@ export default function Profile() {
       </div>
 
       <div className="space-y-6 px-4">
+        <PhoneSyncScanner initialPin={syncPin} />
         {/* Music persona */}
         <section className="rounded-2xl border border-border/40 bg-card/60 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Music persona</p>

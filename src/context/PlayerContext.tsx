@@ -58,6 +58,8 @@ interface PlayerContextType extends PlayerState {
   removeFromQueue: (trackId: string) => void;
   setQueue: (tracks: Track[], opts?: { mode?: "radio" | "fixed" }) => void;
   stopVideo: () => void;
+  canRecall: boolean;
+  recall: () => void;
 }
 
 
@@ -429,6 +431,36 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
 
+  // Recall: snapshot the previous song + full queue every time the song changes.
+  const recallStackRef = useRef<{ track: Track; queue: Track[]; progress: number }[]>([]);
+  const lastSnapRef = useRef<{ track: Track | null; queue: Track[]; progress: number }>({ track: null, queue: [], progress: 0 });
+  const recallingRef = useRef(false);
+  const [canRecall, setCanRecall] = useState(false);
+  useEffect(() => {
+    const last = lastSnapRef.current;
+    if (state.currentTrack?.id !== last.track?.id) {
+      if (last.track && !recallingRef.current) {
+        recallStackRef.current.push({ track: last.track, queue: last.queue, progress: last.progress });
+        if (recallStackRef.current.length > 20) recallStackRef.current.shift();
+        setCanRecall(true);
+      }
+      recallingRef.current = false;
+    }
+    lastSnapRef.current = { track: state.currentTrack, queue: state.queue, progress: state.progress };
+  }, [state.currentTrack, state.queue, state.progress]);
+  const recall = useCallback(() => {
+    const snap = recallStackRef.current.pop();
+    setCanRecall(recallStackRef.current.length > 0);
+    if (!snap) return;
+    recallingRef.current = true;
+    queueModeRef.current = "fixed";
+    discoveryToken.current++;
+    setState((prev) => ({ ...prev, currentTrack: snap.track, queue: snap.queue, progress: 0, isPlaying: true }));
+    if (snap.progress > 0.01) setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("routenet-player-seek", { detail: { progress: snap.progress } }));
+    }, 1500);
+  }, []);
+
   // The real "up next" — derived from the current position in the queue so
   // the player never advertises the wrong song.
   const nextTrack = (() => {
@@ -462,6 +494,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         removeFromQueue,
         setQueue,
         stopVideo,
+        canRecall,
+        recall,
       }}
     >
       {children}
