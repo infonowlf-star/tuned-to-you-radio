@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Play, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toTitleCase } from "@/utils/toTitleCase";
@@ -7,10 +8,21 @@ import type { Track } from "@/data/mockData";
  * Responsive card width — roughly 2 cards on phones, 3 on tablets and
  * 4 on desktop, with a small peek so the row reads as scrollable.
  */
-const CARD_W = "w-[32vw] sm:w-[21vw] md:w-[16.5vw] lg:w-[150px] xl:w-[165px] 2xl:w-[174px] max-w-[174px]";
+const CARD_W = "w-[calc((100vw-44px)/2)] sm:w-[21vw] md:w-[16.5vw] lg:w-[150px] xl:w-[165px] 2xl:w-[174px] max-w-[200px] lg:max-w-[174px]";
 /** Premium Spotify-grade artwork frame: soft graphite base, deep drop shadow. */
+/** Neon fallbacks shown while artwork loads (instead of flat black). */
+const NEON = [
+  "bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600",
+  "bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600",
+  "bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600",
+  "bg-gradient-to-br from-sky-400 via-blue-600 to-violet-600",
+  "bg-gradient-to-br from-lime-400 via-green-500 to-emerald-700",
+  "bg-gradient-to-br from-pink-400 via-rose-500 to-red-600",
+];
+const neonFor = (k: string | number = "") => NEON[Math.abs([...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % NEON.length];
+let skelIdx = 0;
 const ART =
-  "overflow-hidden rounded-[4px] bg-secondary shadow-card transition-all duration-300 group-hover:shadow-elevated";
+  "overflow-hidden rounded-[4px] shadow-card transition-all duration-300 group-hover:shadow-elevated";
 const IMG = "h-full w-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.06]";
 /** Circular green play affordance shared by every card. */
 const PLAY_FAB =
@@ -18,7 +30,7 @@ const PLAY_FAB =
 const CARD_BTN = "rn-card group shrink-0 snap-start text-left transition-colors duration-200 active:scale-[0.97] lg:rounded-md lg:bg-card/60 lg:p-3 lg:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 /** Spotify card typography: 14px semibold title, 12px normal muted subtitle. */
 const TITLE = "mt-2 line-clamp-1 text-[14px] font-semibold leading-[18px] text-foreground";
-const SUB = "mt-0.5 line-clamp-1 h-[16px] text-[12px] font-normal leading-[16px] text-muted-foreground";
+const SUB = "mt-0.5 line-clamp-2 text-[12px] font-normal leading-[16px] text-muted-foreground";
 
 
 function fmtDuration(seconds?: number) {
@@ -132,7 +144,7 @@ export function MusicVideoCard({ video, onClick }: { video: FeedVideo; onClick: 
       <div className={cn("relative aspect-video", ART)}>
         {video.thumbnail ? (
           <img src={video.thumbnail} alt={video.title} loading="lazy" decoding="async" className={IMG} />
-        ) : <div className="h-full w-full bg-secondary" />}
+        ) : <div className="h-full w-full" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
           {fmtDuration(video.duration) || <Eye className="h-3 w-3" />}
@@ -163,7 +175,7 @@ export function MusicVideoListItem({ video, onClick }: { video: FeedVideo; onCli
       <div className={cn("relative h-[52px] w-[92px] shrink-0", ART)}>
         {video.thumbnail ? (
           <img src={video.thumbnail} alt={video.title} loading="lazy" decoding="async" className={IMG} />
-        ) : <div className="h-full w-full bg-secondary" />}
+        ) : <div className="h-full w-full" />}
         <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
           <Play className="h-4 w-4 text-white" fill="currentColor" />
         </span>
@@ -217,7 +229,7 @@ export function VideoSkeleton() {
 export function SongCard({ track, onClick }: { track: Track; onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(CARD_BTN, CARD_W)}>
-      <div className={cn("relative aspect-square", ART)}>
+      <div className={cn("relative aspect-square", ART, neonFor(track.id))}>
         <img src={track.artwork} alt={track.title} loading="lazy" decoding="async" className={IMG} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <div className={PLAY_FAB}>
@@ -236,10 +248,10 @@ export function AlbumCard({ album, onClick }: {
 }) {
   return (
     <button onClick={onClick} className={cn(CARD_BTN, CARD_W)}>
-      <div className={cn("relative aspect-square", ART)}>
+      <div className={cn("relative aspect-square", ART, neonFor(album.id))}>
         {album.cover
           ? <img src={album.cover} alt={album.title} loading="lazy" decoding="async" className={IMG} />
-          : <div className="h-full w-full bg-secondary" />}
+          : <div className="h-full w-full" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <div className={PLAY_FAB}>
           <Play className="ml-0.5 h-[18px] w-[18px]" fill="currentColor" />
@@ -260,7 +272,7 @@ export function CompactAlbumCard({ album, onClick }: {
       <div className={cn("relative aspect-square", ART)}>
         {album.cover
           ? <img src={album.cover} alt={album.title} loading="lazy" decoding="async" className={IMG} />
-          : <div className="h-full w-full bg-secondary" />}
+          : <div className="h-full w-full" />}
       </div>
       <p className="mt-1 line-clamp-1 text-[11px] font-semibold leading-[14px] text-foreground sm:text-[12px]">{toTitleCase(album.title)}</p>
       <p className="line-clamp-1 text-[9.5px] leading-[13px] text-muted-foreground sm:text-[10.5px]">{toTitleCase(album.artist)}</p>
@@ -282,10 +294,10 @@ export function PlaylistCard({ playlist, onClick }: {
 }) {
   return (
     <button onClick={onClick} className={cn(CARD_BTN, CARD_W)}>
-      <div className={cn("relative aspect-square", ART)}>
+      <div className={cn("relative aspect-square", ART, neonFor(playlist.id))}>
         {playlist.cover
           ? <img src={playlist.cover} alt={playlist.title} loading="lazy" decoding="async" className={IMG} />
-          : <div className="h-full w-full bg-secondary" />}
+          : <div className="h-full w-full" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <div className={PLAY_FAB}>
           <Play className="ml-0.5 h-[18px] w-[18px]" fill="currentColor" />
@@ -306,7 +318,7 @@ export function ArtistCard({ artist, onClick }: {
       <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-full bg-secondary shadow-card transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50">
         {artist.picture
           ? <img src={artist.picture} alt={artist.name} loading="lazy" decoding="async" className={IMG} />
-          : <div className="h-full w-full bg-secondary" />}
+          : <div className="h-full w-full" />}
       </div>
       <p className={TITLE}>{toTitleCase(artist.name)}</p>
       <p className={SUB}>Artist</p>
@@ -315,9 +327,10 @@ export function ArtistCard({ artist, onClick }: {
 }
 
 export function CardSkeleton({ round = false }: { round?: boolean }) {
+  const [neon] = useState(() => NEON[skelIdx++ % NEON.length]);
   return (
     <div className={cn("shrink-0", CARD_W)}>
-      <div className={cn("aspect-square animate-pulse bg-secondary/60", round ? "rounded-full" : "rounded-[8px]")} />
+      <div className={cn("aspect-square animate-pulse opacity-80", neon, round ? "rounded-full" : "rounded-[4px]")} />
       <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-secondary/60" />
       <div className="mt-1 h-3 w-1/2 animate-pulse rounded bg-secondary/40" />
     </div>
