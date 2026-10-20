@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Volume2, VolumeX, MonitorSpeaker, PanelRight, Maximize2, ArrowDownCircle, Heart, ListMusic, Loader2, Mic2, Pause, Play, Plus, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { Volume2, VolumeX, MonitorSpeaker, PanelRight, Maximize2, ArrowDownCircle, Heart, ListMusic, Loader2, Mic2, Pause, Play, Plus, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Undo2, QrCode } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -129,6 +129,8 @@ export function DesktopPlayerBar() {
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowPlaylistDialog(true)} aria-label="Add to playlist"><Plus className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/queue")} aria-label="Open queue"><ListMusic className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" disabled={!canRecall} onClick={recall} aria-label="Recall previous song and queue" title="Recall"><Undo2 className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.dispatchEvent(new Event("open-desktop-sync"))} aria-label="Sync with phone" title="Sync with phone"><QrCode className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toast("Playing on this device")} aria-label="Connect to a device"><MonitorSpeaker className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => changeVol(volume > 0 ? 0 : 0.8)} aria-label="Mute">{volume > 0 ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</Button>
           <input aria-label="Volume" type="range" min="0" max="100" value={Math.round(volume * 100)} onChange={(e) => changeVol(Number(e.target.value) / 100)} className="h-1 w-24 accent-primary" />

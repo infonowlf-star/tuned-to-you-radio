@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Play, X, Music2, Shuffle, ListPlus, Loader2 } from "lucide-react";
+import { ChevronLeft, Play, X, Music2, Shuffle, ListPlus, Loader2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePlayer } from "@/context/PlayerContext";
 import { formatDuration, Track } from "@/data/mockData";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Queue() {
   const navigate = useNavigate();
-  const { currentTrack, queue, setQueue, isPlaying, play, toggleShuffle, shuffle } = usePlayer();
+  const { currentTrack, queue, setQueue, isPlaying, play, toggleShuffle, shuffle, canRecall, recall } = usePlayer();
   const [saveOpen, setSaveOpen] = useState(false);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -86,6 +86,14 @@ export default function Queue() {
         </button>
         <h1 className="text-[16px] font-bold text-foreground">Queue</h1>
         <div className="flex items-center">
+          <button
+            onClick={recall}
+            disabled={!canRecall}
+            aria-label="Recall previous song and queue"
+            className="flex items-center gap-1 rounded-full px-2 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-40"
+          >
+            <Undo2 className="h-5 w-5" /> Recall
+          </button>
           <button
             onClick={openSave}
             disabled={queue.length === 0}
