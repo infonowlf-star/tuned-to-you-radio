@@ -43,9 +43,7 @@ const STEP_ORDER: Step[] = [
   "genres",
   "subgenres",
   "artists",
-  "similar",
   "notifications",
-  "mood",
   "done",
 ];
 
@@ -769,7 +767,7 @@ export default function Onboarding() {
 
                 <button
                   disabled={selectedArtists.length < 3}
-                  onClick={() => goto("similar")}
+                  onClick={() => goto("notifications")}
                   className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-all disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Continue ({selectedArtists.length}/3)
@@ -876,7 +874,7 @@ export default function Onboarding() {
                 </div>
 
                 <button
-                  onClick={() => goto("mood")}
+                  onClick={() => goto("done")}
                   className="mt-auto h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 >
                   Continue
