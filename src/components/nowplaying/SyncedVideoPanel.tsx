@@ -36,7 +36,7 @@ export function SyncedVideoPanel({
           <X className="h-4 w-4" />
         </button>
       </div>
-      <div className="mx-auto aspect-video w-full max-w-lg overflow-hidden rounded-xl bg-black">
+      <div className="mx-auto aspect-video w-full max-w-2xl overflow-hidden rounded-xl bg-black">
         <iframe
           src={src}
           title={title}

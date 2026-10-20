@@ -123,7 +123,7 @@ function HomeSectionImpl({ slot, user, onPlay, hideStreams, excludeIds, onResolv
   }
 
   // Card width: 150px mobile, 180px desktop (Spotify-style)
-  const CARD_W = "w-[140px] sm:w-[156px] md:w-[176px] lg:w-[188px] flex-shrink-0";
+  const CARD_W = "w-[44vw] max-w-[190px] sm:w-[156px] md:w-[176px] lg:w-[188px] flex-shrink-0";
 
   if (slot.layout === "grid") {
     return (
@@ -252,8 +252,8 @@ function HomeSectionImpl({ slot, user, onPlay, hideStreams, excludeIds, onResolv
                   <div className="aspect-square rounded-md overflow-hidden shadow-lg">
                     <img src={t.artwork} alt={t.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-foreground truncate">{t.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{t.artist}</p>
+                  <p className="mt-2 text-sm font-semibold text-foreground line-clamp-2 leading-snug">{t.title}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{t.artist}</p>
                 </button>
               ) : (
                 <div key={t.id} className={CARD_W}>
@@ -282,8 +282,8 @@ function Card({ track, onPlay }: { track: Track; onPlay: () => void }) {
         </span>
       </div>
       <div className="mt-2">
-        <p className="text-sm font-semibold text-foreground truncate">{track.title}</p>
-        <p className="text-xs text-muted-foreground truncate">{track.artist}</p>
+        <p className="text-sm font-semibold text-foreground line-clamp-2 leading-snug">{track.title}</p>
+        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{track.artist}{track.album ? ` • ${track.album}` : ", and more"}</p>
         {typeof track.streams === "number" && track.streams > 0 && (
           <p className="text-[10px] text-muted-foreground/70 mt-0.5">
             {track.streams.toLocaleString()} streams
