@@ -300,7 +300,7 @@ export default function Search() {
   // Blend YouTube results into the song list so they appear with top songs.
   const ytTracks: Track[] = (youtubeResults || []).map((v: any) => ({
     id: `yt-${v.id}`, title: v.title, artist: v.channelTitle || "YouTube",
-    album: "", cover: v.thumbnail || "/placeholder.svg", artwork: v.thumbnail, duration: v.duration || 0, youtubeId: v.id,
+    album: "", cover: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, artwork: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, duration: v.duration || 0, youtubeId: v.id,
   } as unknown as Track));
   const seenYt = new Set(baseTracks.map((t: any) => t.youtubeId).filter(Boolean));
   // YouTube songs are ranked together with catalog songs (not tacked on below).
