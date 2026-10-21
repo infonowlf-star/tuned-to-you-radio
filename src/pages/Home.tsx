@@ -1,7 +1,7 @@
 import { cardStylePref, applyCardStyle } from "@/hooks/useUiPrefs";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { WifiOff, Play } from "lucide-react";
+import { WifiOff } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { usePlayer } from "@/context/PlayerContext";
 import { useOnboardingPrefs } from "@/hooks/useOnboardingPrefs";
