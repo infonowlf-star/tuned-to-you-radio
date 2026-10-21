@@ -578,7 +578,7 @@ export default function Onboarding() {
             )}
 
             {step === "genres" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 1</p>
                   <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
@@ -589,7 +589,7 @@ export default function Onboarding() {
                   Pick the genres that shape how you listen, then we’ll build a feed around them.
                 </p>
 
-                <div className="mt-4 flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-3 py-2">
+                <div className="mt-4 flex items-center gap-2 rounded-full bg-secondary/60 px-3 py-2">
                   <Search className="h-3.5 w-3.5 text-muted-foreground" />
                   <input
                     value={genreQuery}
@@ -606,7 +606,7 @@ export default function Onboarding() {
                         key={g.id}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => toggleGenre(g)}
-                        className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
+                        className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
                           active
                             ? "border-primary bg-primary/20 text-foreground shadow-[0_0_15px_hsl(var(--primary)/0.3)]"
                             : "border-border bg-secondary/60 text-foreground/85 hover:border-primary/40"
@@ -631,7 +631,7 @@ export default function Onboarding() {
             )}
 
             {step === "subgenres" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 2</p>
                   <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
@@ -655,7 +655,7 @@ export default function Onboarding() {
                           key={s}
                           whileTap={{ scale: 0.96 }}
                           onClick={() => toggleSubgenre(s)}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
+                          className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
                             active
                               ? "border-primary bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(244,63,94,0.28)]"
                               : "border-white/10 bg-secondary/50 text-foreground hover:border-primary/40 hover:text-white"
@@ -678,7 +678,7 @@ export default function Onboarding() {
             )}
 
             {step === "artists" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 3</p>
                   <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">Follow the artists you love</h1>
@@ -696,74 +696,31 @@ export default function Onboarding() {
                   }}
                 />
 
-                <div className="mt-4 flex flex-1 items-center justify-center">
+                <div className="mt-4 flex flex-1 flex-wrap content-start gap-2 overflow-y-auto pb-2">
                   {loadingArtists ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
                   ) : artistsError || artists.length === 0 ? (
-                    <div className="flex flex-col items-center p-6 text-center">
-                      <p className="text-xs font-semibold text-foreground">Couldn't load artists</p>
-                      <button
-                        onClick={loadArtists}
-                        className="mt-3 rounded-full bg-primary px-4 py-1.5 text-[11px] font-semibold text-primary-foreground"
-                      >
-                        Retry
-                      </button>
-                    </div>
+                    <button onClick={loadArtists} className="mx-auto rounded-full bg-primary px-4 py-1.5 text-[11px] font-semibold text-primary-foreground">Retry</button>
                   ) : (
-                    <div className="relative aspect-square w-full max-w-[340px]">
-                      {[100, 70, 40].map((s) => (
-                        <div
-                          key={s}
-                          className="absolute rounded-full border border-border/60"
-                          style={{ width: `${s}%`, height: `${s}%`, left: `${(100 - s) / 2}%`, top: `${(100 - s) / 2}%` }}
-                        />
-                      ))}
-                      {radarNodes.map(({ a, x, y }, i) => {
-                        const active = selectedArtists.some((s) => s.id === a.id);
-                        return (
-                          <motion.button
-                            key={`${radarSeed}-${a.id}`}
-                            initial={{ opacity: 0, scale: 0.4 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: i * 0.04, type: "spring", stiffness: 260, damping: 20 }}
-                            whileTap={{ scale: 0.9 }}
-                            onClick={() => toggleArtist(a)}
-                            className="absolute flex w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
-                            style={{ left: `${x}%`, top: `${y}%` }}
-                          >
-                            <div
-                              className={`relative h-12 w-12 overflow-hidden rounded-full border-2 transition-all md:h-14 md:w-14 ${
-                                active ? "border-primary shadow-[0_0_16px_hsl(var(--primary)/0.5)]" : "border-border"
-                              }`}
-                            >
-                              {a.picture ? (
-                                <img src={a.picture} alt={a.name} className="h-full w-full object-cover" loading="lazy" />
-                              ) : (
-                                <div className="h-full w-full bg-secondary" />
-                              )}
-                              {active && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-primary/50">
-                                  <Check className="h-4 w-4 text-primary-foreground" />
-                                </div>
-                              )}
-                            </div>
-                            <span className="line-clamp-1 w-full text-center text-[9px] font-semibold text-foreground/90">
-                              {a.name}
-                            </span>
-                          </motion.button>
-                        );
-                      })}
-                      <button
-                        onClick={() => setRadarSeed((s) => s + 1)}
-                        className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-primary/40 bg-primary/20 text-primary transition-transform hover:scale-105 active:scale-95"
-                        aria-label="Refresh artists"
-                      >
-                        <RotateCcw className="h-5 w-5" />
-                      </button>
-                    </div>
+                    artists.map((a) => {
+                      const active = selectedArtists.some((s) => s.id === a.id);
+                      return (
+                        <motion.button
+                          key={a.id}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => toggleArtist(a)}
+                          className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-xs font-semibold transition-all ${
+                            active ? "bg-primary/25 text-foreground shadow-[0_0_15px_hsl(var(--primary)/0.3)]" : "bg-secondary/60 text-foreground/85"
+                          }`}
+                        >
+                          {a.picture ? <img src={a.picture} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" /> : <span className="h-7 w-7 rounded-full bg-muted" />}
+                          {a.name}
+                          {active && <Check className="h-3 w-3 text-primary" />}
+                        </motion.button>
+                      );
+                    })
                   )}
                 </div>
-                <p className="mt-2 text-center text-[10px] text-muted-foreground">Tap the center to see more artists</p>
 
                 <button
                   disabled={selectedArtists.length < 3}
@@ -776,7 +733,7 @@ export default function Onboarding() {
             )}
 
             {step === "similar" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 4</p>
                   <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">More like these</h1>
@@ -831,7 +788,7 @@ export default function Onboarding() {
             )}
 
             {step === "notifications" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mx-auto mb-6 mt-4 flex h-14 w-14 items-center justify-center rounded-[24px] bg-primary/10 text-primary ring-1 ring-primary/20">
                   <Bell className="h-6 w-6" />
                 </div>
@@ -883,7 +840,7 @@ export default function Onboarding() {
             )}
 
             {step === "mood" && (
-              <div className="flex min-h-[70vh] flex-col rounded-[30px] border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl sm:p-6">
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
                 <div className="mb-2">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 5</p>
                   <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
@@ -937,7 +894,7 @@ export default function Onboarding() {
             )}
 
             {step === "done" && (
-              <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-[30px] border border-white/10 bg-white/[0.02] p-6 text-center backdrop-blur-xl">
+              <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-[30px] p-6 text-center backdrop-blur-xl">
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}

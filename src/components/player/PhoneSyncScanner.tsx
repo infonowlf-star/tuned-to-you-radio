@@ -1,36 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { QrCode, X } from "lucide-react";
-import { usePlayer } from "@/context/PlayerContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { sendSync } from "@/lib/deviceSync";
+import { SyncSession } from "./SyncSession";
 
-/** Phone: scan the desktop QR (or type the PIN) to send login + listening across. */
+/** Phone: scan the desktop QR (or type the PIN) to connect, then choose what to sync. */
 export function PhoneSyncScanner({ initialPin }: { initialPin?: string | null }) {
-  const { currentTrack, queue, progress } = usePlayer();
   const [scanning, setScanning] = useState(false);
   const [pin, setPin] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const doneRef = useRef(false);
 
-  const sync = async (code: string) => {
-    if (busy || !/^\d{6}$/.test(code)) { toast.error("Enter the 6-digit code"); return; }
-    setBusy(true);
-    try {
-      await sendSync(code, { track: currentTrack, queue, progress });
-      toast.success("Desktop synced");
-      setScanning(false);
-    } catch {
-      toast.error("Couldn't reach the desktop — check the code");
-    } finally { setBusy(false); }
+  const connect = (code: string) => {
+    if (!/^\d{6}$/.test(code)) { toast.error("Enter the 6-digit code"); return; }
+    setScanning(false);
+    setActive(code);
   };
 
-  useEffect(() => {
-    if (initialPin && !doneRef.current) { doneRef.current = true; sync(initialPin); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPin]);
+  useEffect(() => { if (initialPin && /^\d{6}$/.test(initialPin)) setActive(initialPin); }, [initialPin]);
 
   useEffect(() => {
     if (!scanning) return;
@@ -49,7 +37,7 @@ export function PhoneSyncScanner({ initialPin }: { initialPin?: string | null })
           const codes = await detector.detect(videoRef.current);
           const raw: string | undefined = codes?.[0]?.rawValue;
           const m = raw?.match(/sync=(\d{6})/) || raw?.match(/^(\d{6})$/);
-          if (m) { stop = true; sync(m[1]); return; }
+          if (m) { stop = true; connect(m[1]); return; }
         } catch { /* keep scanning */ }
         raf = requestAnimationFrame(tick);
       };
@@ -63,21 +51,28 @@ export function PhoneSyncScanner({ initialPin }: { initialPin?: string | null })
     <div className="rounded-xl bg-card p-4">
       <div className="mb-3 flex items-center gap-2">
         <QrCode className="h-5 w-5 text-primary" />
-        <h3 className="text-sm font-bold">Sync with desktop</h3>
+        <h3 className="text-sm font-bold">Sync devices</h3>
+        {active && <button onClick={() => setActive(null)} className="ml-auto text-xs text-muted-foreground">Disconnect</button>}
       </div>
-      <p className="mb-3 text-xs text-muted-foreground">On desktop click the QR icon at the top, then scan it here. Your account, song and queue move across.</p>
-      {scanning ? (
-        <div className="relative mb-3 overflow-hidden rounded-lg">
-          <video ref={videoRef} playsInline muted className="aspect-square w-full object-cover" />
-          <button onClick={() => setScanning(false)} aria-label="Stop scanning" className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5"><X className="h-4 w-4" /></button>
-        </div>
+      {active ? (
+        <SyncSession key={active} pin={active} role="phone" />
       ) : (
-        <Button className="mb-3 w-full" onClick={() => setScanning(true)} disabled={busy}><QrCode className="mr-2 h-4 w-4" /> Scan QR code</Button>
+        <>
+          <p className="mb-3 text-xs text-muted-foreground">On desktop click the QR icon at the top, then scan it here.</p>
+          {scanning ? (
+            <div className="relative mb-3 overflow-hidden rounded-lg">
+              <video ref={videoRef} playsInline muted className="aspect-square w-full object-cover" />
+              <button onClick={() => setScanning(false)} aria-label="Stop scanning" className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5"><X className="h-4 w-4" /></button>
+            </div>
+          ) : (
+            <Button className="mb-3 w-full" onClick={() => setScanning(true)}><QrCode className="mr-2 h-4 w-4" /> Scan QR code</Button>
+          )}
+          <div className="flex gap-2">
+            <Input inputMode="numeric" maxLength={6} placeholder="6-digit PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+            <Button variant="secondary" onClick={() => connect(pin)}>Connect</Button>
+          </div>
+        </>
       )}
-      <div className="flex gap-2">
-        <Input inputMode="numeric" maxLength={6} placeholder="6-digit PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
-        <Button variant="secondary" onClick={() => sync(pin)} disabled={busy}>Sync</Button>
-      </div>
     </div>
   );
 }

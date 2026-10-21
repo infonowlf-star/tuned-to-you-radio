@@ -513,11 +513,11 @@ export default function Search() {
         <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
           {filterOptions.map((filter) => (
             <button key={filter.type} onClick={() => setActiveFilter(filter.type)}
-              className={`flex items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+              className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
                 activeFilter === filter.type
-                  ? 'border-primary/50 bg-primary/15 text-primary'
-                  : 'border-white/12 bg-white/3 text-white/70 hover:bg-white/5'
-              }`}>{filter.icon}{filter.label}</button>
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary text-foreground hover:bg-muted'
+              }`}>{filter.label}</button>
           ))}
         </motion.div>
         )}
