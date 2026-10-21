@@ -13,6 +13,7 @@ import { useLikedSongs, likedSongToTrack } from "@/hooks/useLikedSongs";
 import { useListeningHistory } from "@/hooks/useListeningHistory";
 import { toTitleCase } from "@/utils/toTitleCase";
 import { PhoneSyncScanner } from "@/components/player/PhoneSyncScanner";
+import { ProfileSettingsList } from "@/components/profile/ProfileSettingsList";
 
 /** Persist followed artists back into onboarding prefs (local + profile row). */
 async function saveFollowedArtists(artists: string[]) {
@@ -227,6 +228,7 @@ export default function Profile() {
             </button>
           ))}
         </section>
+        <ProfileSettingsList />
       </div>
 
       {addOpen && <AddArtistsSheet followed={followed} onAdd={addArtist} onRemove={removeArtist} onClose={() => setAddOpen(false)} />}
