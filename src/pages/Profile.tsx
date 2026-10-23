@@ -123,7 +123,7 @@ export default function Profile() {
       </div>
 
       <div className="space-y-6 px-4">
-        <PhoneSyncScanner initialPin={syncPin} />
+
         {/* Music persona */}
         <section className="rounded-2xl border border-border/40 bg-card/60 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Music persona</p>
@@ -164,8 +164,8 @@ export default function Profile() {
         {/* Top artists + add */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[18px] font-extrabold text-foreground">Top artists</h3>
-            <button onClick={() => setAddOpen(true)} className="flex items-center gap-1 rounded-full border border-border/60 px-3 py-1 text-[12px] font-semibold text-foreground">
+            <h3 className="text-[15px] font-bold text-foreground">Top artists</h3>
+            <button onClick={() => setAddOpen(true)} className="flex items-center gap-1 rounded-full border border-border/60 px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
               <Plus className="h-3.5 w-3.5" /> Add artists
             </button>
           </div>
@@ -174,14 +174,14 @@ export default function Profile() {
           ) : (
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide">
               {topArtists.map((a) => (
-                <div key={a.name} className="w-[92px] shrink-0 text-center">
+                <div key={a.name} className="w-[68px] shrink-0 text-center">
                   <button onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} className="w-full">
                     <div className="aspect-square w-full overflow-hidden rounded-full bg-secondary">
                       {a.artwork ? <img src={a.artwork} alt="" loading="lazy" className="h-full w-full object-cover" /> : (
                         <div className="flex h-full w-full items-center justify-center text-[20px] font-bold text-muted-foreground">{a.name.charAt(0)}</div>
                       )}
                     </div>
-                    <p className="mt-1.5 truncate text-[12px] font-semibold text-foreground">{toTitleCase(a.name)}</p>
+                    <p className="mt-1 truncate text-[11px] font-semibold text-foreground">{toTitleCase(a.name)}</p>
                   </button>
                   {followed.some((f) => f.toLowerCase() === a.name.toLowerCase()) && (
                     <button onClick={() => removeArtist(a.name)} className="text-[10px] text-muted-foreground hover:text-foreground">Unfollow</button>
@@ -195,19 +195,19 @@ export default function Profile() {
         {/* Recently played (real history) */}
         <section>
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-[18px] font-extrabold text-foreground">Recently played</h3>
-            <button onClick={() => navigate("/recently-played")} className="text-[12px] font-semibold text-muted-foreground">See all</button>
+            <h3 className="text-[15px] font-bold text-foreground">Recently played</h3>
+            <button onClick={() => navigate("/recently-played")} className="text-[11px] font-semibold text-muted-foreground">See all</button>
           </div>
           {history.length === 0 ? (
             <p className="text-[12px] text-muted-foreground">Nothing played yet.</p>
           ) : history.slice(0, 5).map((t) => (
             <motion.button key={t.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               onClick={() => { setQueue(history); play(t); }}
-              className="flex w-full items-center gap-3 py-2 text-left">
-              <img src={t.artwork} alt="" loading="lazy" className="h-[52px] w-[52px] shrink-0 rounded-[4px] bg-secondary object-cover" />
+              className="flex w-full items-center gap-2.5 py-1.5 text-left">
+              <img src={t.artwork} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-[4px] bg-secondary object-cover" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] text-foreground">{toTitleCase(t.title)}</p>
-                <p className="truncate text-[13px] text-muted-foreground">{toTitleCase(t.artist)}</p>
+                <p className="truncate text-[13px] text-foreground">{toTitleCase(t.title)}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{toTitleCase(t.artist)}</p>
               </div>
               <Play className="h-4 w-4 shrink-0 text-muted-foreground" fill="currentColor" />
             </motion.button>
@@ -222,12 +222,13 @@ export default function Profile() {
             { label: "Listening history", icon: Clock, to: "/recently-played" },
             { label: "Settings", icon: Settings, to: "/settings" },
           ].map(({ label, icon: Icon, to }) => (
-            <button key={label} onClick={() => navigate(to)} className="flex w-full items-center justify-between px-4 py-3 hover:bg-muted/10">
-              <span className="flex items-center gap-3 text-[14px] font-semibold text-foreground"><Icon className="h-4 w-4 text-primary" />{label}</span>
+            <button key={label} onClick={() => navigate(to)} className="flex w-full items-center justify-between px-3 py-2.5 hover:bg-muted/10">
+              <span className="flex items-center gap-2.5 text-[12px] font-semibold text-foreground"><Icon className="h-3.5 w-3.5 text-primary" />{label}</span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </button>
           ))}
         </section>
+        <section><h3 className="mb-2 text-[15px] font-bold text-foreground">Device sync & QR</h3><PhoneSyncScanner initialPin={syncPin} /></section>
         <ProfileSettingsList />
       </div>
 
