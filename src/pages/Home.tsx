@@ -183,7 +183,7 @@ export default function Home() {
             </button>
           </section>
         )}
-        <QuickAccessGrid />
+        <div className="hidden lg:block"><QuickAccessGrid /></div>
         {visibleSections.map((section) => (
           <div key={section.id} className="space-y-4">
             <HomeSectionRow section={section} onPlay={handlePlay} />
