@@ -1,7 +1,7 @@
 import { cardStylePref, applyCardStyle } from "@/hooks/useUiPrefs";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { WifiOff } from "lucide-react";
+import { WifiOff, Play, Pause } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { usePlayer } from "@/context/PlayerContext";
 import { useOnboardingPrefs } from "@/hooks/useOnboardingPrefs";
@@ -50,7 +50,7 @@ function getDisplayName(): string {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { playTrack } = usePlayer();
+  const { playTrack, currentTrack, isPlaying, togglePlay } = usePlayer();
   const { prefs, loading } = useOnboardingPrefs();
   const { history } = useListeningHistory();
   const { isOffline } = useOfflineDetection();
@@ -168,8 +168,21 @@ export default function Home() {
       </header>
 
       <main className="relative space-y-4 px-4 pt-2 lg:space-y-8 lg:px-8 lg:pt-2">
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground lg:text-3xl">{greeting()}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">{greeting()}</h1>
         
+        {currentTrack && (
+          <section onClick={() => navigate("/now-playing")} className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card p-2.5 pr-3 transition-colors hover:bg-secondary">
+            <img src={currentTrack.artwork || "/placeholder.svg"} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Now playing</p>
+              <p className="truncate text-sm font-bold text-foreground">{currentTrack.title}</p>
+              <p className="truncate text-xs text-muted-foreground">{currentTrack.artist}</p>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} aria-label={isPlaying ? "Pause" : "Play"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-90">
+              {isPlaying ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="ml-0.5 h-4 w-4" fill="currentColor" />}
+            </button>
+          </section>
+        )}
         <QuickAccessGrid />
         {visibleSections.map((section) => (
           <div key={section.id} className="space-y-4">
@@ -194,7 +207,7 @@ function CardStyleToggle() {
   return (
     <button
       onClick={() => { cardStylePref.set(next); applyCardStyle(next); }}
-      className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/70"
+      className="hidden shrink-0 rounded-full bg-muted px-3 lg:inline-flex py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/70"
       aria-label="Switch card style"
     >
       {style === "spotify" ? "Spotify cards" : "Classic cards"}

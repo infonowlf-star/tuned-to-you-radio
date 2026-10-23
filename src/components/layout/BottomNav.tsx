@@ -1,4 +1,4 @@
-import { Home, Search, Library, User, Compass } from "lucide-react";
+import { Home, Search, Library, User, Clapperboard } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { path: "/home", icon: Home, label: "Home" },
   { path: "/search", icon: Search, label: "Search" },
-  { path: "/discover", icon: Compass, label: "Discover" },
+  { path: "/snippets", icon: Clapperboard, label: "Snippets" },
   { path: "/library", icon: Library, label: "Library" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
@@ -14,7 +14,7 @@ const navItems = [
 export function BottomNav() {
   const location = useLocation();
 
-  if (location.pathname === "/now-playing" || location.pathname === "/lyrics" || location.pathname === "/ai-dj") return null;
+  if (location.pathname === "/now-playing" || location.pathname === "/lyrics" || location.pathname === "/ai-dj" || location.pathname === "/snippets") return null;
 
   return (
     <nav
