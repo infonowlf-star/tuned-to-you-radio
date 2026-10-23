@@ -293,34 +293,34 @@ export default function NowPlaying() {
             step={0.05}
             aria-label="Seek"
             onValueChange={([value]) => handleSeek(value / 100)}
-            className="py-1 [&_[role=slider]]:h-3 [&_[role=slider]]:w-1.5 [&_[role=slider]]:rounded-sm [&_[role=slider]]:border-0 [&_[role=slider]]:bg-foreground [&>span]:h-[3px]"
+            className="py-1 [&_[role=slider]]:h-3 [&_[role=slider]]:w-3 [&_[role=slider]]:rounded-full [&_[role=slider]]:border-0 [&_[role=slider]]:bg-foreground [&>span]:h-[3px]"
           />
           <div className="mt-2 flex items-center justify-between text-[11px] font-semibold tabular-nums text-foreground/70">
-            <span className="rounded-md bg-foreground/10 px-2 py-1">{formatTime(currentTime)}</span>
-            <span className="rounded-md bg-foreground/10 px-2.5 py-1 text-[10px]">● High quality</span>
-            <span className="rounded-md bg-foreground/10 px-2 py-1">-{formatTime(Math.max(0, actualDuration - currentTime))}</span>
+            <span className="rounded-full bg-foreground/10 px-2 py-1">{formatTime(currentTime)}</span>
+            <span className="rounded-full bg-foreground/10 px-2.5 py-1 text-[10px]">● High quality</span>
+            <span className="rounded-full bg-foreground/10 px-2 py-1">-{formatTime(Math.max(0, actualDuration - currentTime))}</span>
           </div>
         </div>
 
         <div className="mt-6 flex items-center justify-between px-1">
-          <button onClick={toggleShuffle} aria-pressed={shuffle} aria-label="Shuffle" className={cn("text-foreground/80", shuffle && "text-primary")}>
+          <button onClick={toggleShuffle} aria-pressed={shuffle} aria-label="Shuffle" className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", shuffle && "text-primary")}>
             <Shuffle className="h-5 w-5" />
           </button>
-          <button onClick={previous} aria-label="Previous track" className="text-foreground active:scale-95">
-            <SkipBack className="h-6 w-6" />
+          <button onClick={previous} aria-label="Previous track" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 h-12 w-12 text-foreground">
+            <SkipBack className="h-5 w-5" fill="currentColor" />
           </button>
           <button
             onClick={togglePlay}
             disabled={isResolving}
             aria-label={isPlaying ? "Pause" : "Play"}
-            className="flex h-16 w-16 items-center justify-center text-foreground active:scale-95 disabled:opacity-60"
+            className="flex h-16 w-16 items-center justify-center rounded-full bg-foreground text-background shadow-[0_10px_30px_-8px_hsl(var(--foreground)/0.45)] transition-all duration-300 ease-out hover:scale-105 active:scale-90 disabled:opacity-60"
           >
-            {isResolving ? <Loader2 className="h-9 w-9 animate-spin" /> : isPlaying ? <Pause className="h-12 w-12" strokeWidth={1.5} /> : <Play className="ml-1 h-12 w-12" strokeWidth={1.5} />}
+            {isResolving ? <Loader2 className="h-9 w-9 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7" fill="currentColor" strokeWidth={0} /> : <Play className="ml-1 h-7 w-7" fill="currentColor" strokeWidth={0} />}
           </button>
-          <button onClick={next} aria-label="Next track" className="text-foreground active:scale-95">
-            <SkipForward className="h-6 w-6" />
+          <button onClick={next} aria-label="Next track" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 h-12 w-12 text-foreground">
+            <SkipForward className="h-5 w-5" fill="currentColor" />
           </button>
-          <button onClick={toggleRepeat} aria-label={`Repeat: ${repeat}`} className={cn("text-foreground/80", repeat !== "off" && "text-primary")}>
+          <button onClick={toggleRepeat} aria-label={`Repeat: ${repeat}`} className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", repeat !== "off" && "text-primary")}>
             {repeat === "one" ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
           </button>
         </div>
@@ -334,10 +334,10 @@ export default function NowPlaying() {
       </div>
 
       <section className="relative z-10 flex shrink-0 items-center justify-around px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5 lg:hidden">
-        <button onClick={() => navigate("/queue")} aria-label="Queue" className="text-foreground/80"><ListMusic className="h-5 w-5" /></button>
-        <button onClick={() => toggleCanvas(!canvasOn)} aria-label="Video" className={cn("text-foreground/80", canvasOn && "text-primary")}><MonitorPlay className="h-5 w-5" /></button>
-        <button onClick={() => navigate("/lyrics")} aria-label="Lyrics" className="text-foreground/80"><Mic2 className="h-5 w-5" /></button>
-        <button onClick={() => setShowShareSheet(true)} aria-label="Share" className="text-foreground/80"><Share2 className="h-5 w-5" /></button>
+        <button onClick={() => navigate("/queue")} aria-label="Queue" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><ListMusic className="h-5 w-5" /></button>
+        <button onClick={() => toggleCanvas(!canvasOn)} aria-label="Video" className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", canvasOn && "text-primary")}><MonitorPlay className="h-5 w-5" /></button>
+        <button onClick={() => navigate("/lyrics")} aria-label="Lyrics" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><Mic2 className="h-5 w-5" /></button>
+        <button onClick={() => setShowShareSheet(true)} aria-label="Share" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><Share2 className="h-5 w-5" /></button>
       </section>
 
       <AnimatePresence>

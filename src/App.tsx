@@ -27,6 +27,7 @@ const ArtistDetail = lazyWithRetry(() => import("./pages/ArtistDetail"));
 const Browse = lazyWithRetry(() => import("./pages/Browse"));
 const Radio = lazyWithRetry(() => import("./pages/Radio"));
 const Discover = lazyWithRetry(() => import("./pages/Discover"));
+const Snippets = lazyWithRetry(() => import("./pages/Snippets"));
 const PlaylistDetail = lazyWithRetry(() => import("./pages/PlaylistDetail"));
 const AlbumDetail = lazyWithRetry(() => import("./pages/AlbumDetail"));
 const Queue = lazyWithRetry(() => import("./pages/Queue"));
@@ -97,6 +98,7 @@ function MainRoutes() {
           <Route path="/browse" element={<Browse />} />
           <Route path="/radio" element={<Radio />} />
           <Route path="/discover" element={<Discover />} />
+          <Route path="/snippets" element={<Snippets />} />
           <Route path="/playlist/:id" element={<PlaylistDetail />} />
           <Route path="/album/:id" element={<AlbumDetail />} />
           <Route path="/queue" element={<Queue />} />

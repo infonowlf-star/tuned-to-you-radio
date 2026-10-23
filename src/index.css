@@ -9,7 +9,7 @@
 @layer base {
   :root {
     /* Neutral canvas */
-    --background: 0 0% 4%;
+    --background: 0 0% 3%;
     --background-elevated: 0 0% 4%;
     --background-card: 0 0% 8%;
     --foreground: 0 0% 100%;
@@ -71,6 +71,7 @@
   * { @apply border-border; }
   html {
     @apply antialiased;
+    font-size: 14.5px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }

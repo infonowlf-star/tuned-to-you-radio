@@ -63,7 +63,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
 
 
   const cardStyle = cardStylePref.use();
-  const spotify = cardStyle === "spotify";
+  const spotify = cardStyle === "spotify" && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
   const items = (() => {
     if (!data) return null;
     if (spotify) {
