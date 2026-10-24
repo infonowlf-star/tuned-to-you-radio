@@ -148,7 +148,6 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       <div className="flex items-end justify-between gap-3 px-1">
         <div className="min-w-0">
           <h2 className="truncate text-[20px] font-bold leading-[26px] text-foreground sm:text-[22px]">{data?.title || section.title}</h2>
-          {section.subtitle && <p className="truncate text-[12px] font-normal leading-[16px] text-muted-foreground">{section.subtitle}</p>}
         </div>
       </div>
       <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-0.5 scrollbar-hide snap-x snap-mandatory lg:-mx-2 lg:px-2">
