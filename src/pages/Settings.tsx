@@ -151,20 +151,20 @@ function Row({
     <motion.button
       whileTap={onClick ? { scale: 0.99 } : undefined}
       onClick={onClick}
-      className="flex w-full items-center gap-3 px-1 py-2.5 text-left transition-colors"
+      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/40"
     >
       {Icon && (
         <div
           className={cn(
-            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
             destructive ? "bg-destructive/15 text-destructive" : "bg-primary/12 text-primary",
           )}
         >
-          <Icon className="h-3.5 w-3.5" />
+          <Icon className="h-4.5 w-4.5" />
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-[13px] font-medium text-foreground", destructive && "text-destructive", destructive && "text-destructive")}>{label}</p>
+        <p className={cn("truncate text-sm font-bold", destructive && "text-destructive")}>{label}</p>
         {desc && <p className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground">{desc}</p>}
       </div>
       {right ?? (onClick && <ChevronRight className="h-4 w-4 text-muted-foreground/50" />)}
@@ -176,11 +176,11 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
   return (
     <div className="space-y-2">
       {title && (
-        <p className="text-[15px] font-bold text-foreground">
+        <p className="px-2 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
           {title}
         </p>
       )}
-      <div>{children}</div>
+      <PremiumCard className="divide-y divide-border/40 !p-0">{children}</PremiumCard>
     </div>
   );
 }
@@ -224,16 +224,16 @@ export default function Settings() {
   return (
     <main className="min-h-screen bg-background pb-32">
       <div className="relative">
-        
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(circle_at_50%_0%,hsl(var(--primary)/0.25),transparent_60%)]" />
 
-        <header className="relative z-10 flex items-center justify-between px-5 pt-[calc(1rem+env(safe-area-inset-top))]">
+        <header className="relative z-10 flex items-center justify-between px-5 pt-10">
           <button
             onClick={() => (subPage ? back() : navigate(-1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary/60 backdrop-blur-md"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-[15px] font-bold">
+          <h1 className="text-lg font-black">
             {subPage ? SUB_TITLES[subPage] : "Settings"}
           </h1>
           <div className="h-10 w-10" />

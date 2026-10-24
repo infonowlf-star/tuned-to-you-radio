@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Home as HomeIcon, Loader2, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, Loader2, Play, Volume2, VolumeX } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { useOnboardingPrefs } from "@/hooks/useOnboardingPrefs";
 import type { Track } from "@/data/mockData";
@@ -75,15 +75,10 @@ export default function Snippets() {
   return (
     <div className="fixed inset-0 z-[55] bg-background">
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2">
-          <button onClick={() => navigate(-1)} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-background/50 text-foreground backdrop-blur-md">
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button onClick={() => navigate("/home")} aria-label="Return to home" className="flex h-9 items-center gap-1.5 rounded-full bg-background/50 px-3 text-xs font-semibold text-foreground backdrop-blur-md">
-            <HomeIcon className="h-4 w-4" /> Home
-          </button>
-        </div>
-        <h1 className="text-sm font-extrabold text-foreground">Snippets</h1>
+        <button onClick={() => navigate(-1)} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-full bg-background/50 text-foreground backdrop-blur-md">
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <h1 className="text-base font-extrabold text-foreground">Snippets</h1>
         <button onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute" : "Mute"} className="flex h-10 w-10 items-center justify-center rounded-full bg-background/50 text-foreground backdrop-blur-md">
           {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>
