@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, SkipBack, SkipForward, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
+import { AudioFxPanel } from "@/components/player/AudioFxPanel";
 import { usePlayer } from "@/context/PlayerContext";
 
 const presets = [
@@ -54,6 +55,7 @@ export default function EqualizerPage() {
 
       <div className="px-5">
         <CrossfadeControls />
+        <AudioFxPanel className="mt-4 rounded-2xl bg-card p-4" />
         {/* Vertical EQ Sliders */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

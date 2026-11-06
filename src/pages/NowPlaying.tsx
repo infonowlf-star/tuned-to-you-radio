@@ -8,6 +8,7 @@ import { ShareSheet } from "@/components/ShareSheet";
 import { getCachedYouTubeId, getGlobalVolume, seekGlobalAudio, setGlobalVolume } from "@/components/player/GlobalAudioPlayer";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { AudioFxPanel } from "@/components/player/AudioFxPanel";
 import { usePlayer } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
 import { SyncedVideoPanel } from "@/components/nowplaying/SyncedVideoPanel";
@@ -331,6 +332,7 @@ export default function NowPlaying() {
             <Slider value={[volume * 100]} max={100} step={1} aria-label="Volume" onValueChange={([value]) => { setVolume(value / 100); setGlobalVolume(value / 100); }} className="flex-1 [&_[role=slider]]:h-2.5 [&_[role=slider]]:w-2.5 [&_[role=slider]]:border-0 [&>span]:h-[3px]" />
           </div>
         )}
+        {showVolume && <AudioFxPanel className="mt-4 rounded-2xl bg-foreground/10 p-4 backdrop-blur-md" />}
       </div>
 
       <section className="relative z-10 flex shrink-0 items-center justify-around px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5 lg:hidden">

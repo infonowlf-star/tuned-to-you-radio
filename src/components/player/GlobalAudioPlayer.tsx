@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { getCrossfade } from "@/lib/crossfadePrefs";
+import { attachFx } from "@/lib/audioFx";
 import { usePlayer } from "@/context/PlayerContext";
 import { YouTubePlayer, YouTubePlayerRef, preloadYouTubeAPI } from "./YouTubePlayer";
 import { searchYouTubeForTrack } from "@/hooks/useYouTubePlayback";
@@ -240,6 +241,7 @@ export function GlobalAudioPlayer() {
             a.setAttribute("playsinline", "");
             (a as any).playsInline = true;
             a.volume = 0;
+            attachFx(a);
             p.audio = a;
           }
         } catch { /* fall back to iframe deck */ }
@@ -640,6 +642,7 @@ export function GlobalAudioPlayer() {
       audio.setAttribute("webkit-playsinline", "");
       if (activeTrackIdRef.current !== track.id) return true;
       audio.autoplay = true;
+      if (!isLocalSource) attachFx(audio);
       audioRef.current = audio;
 
       if ("mediaSession" in navigator) {
