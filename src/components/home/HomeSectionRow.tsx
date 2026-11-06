@@ -59,10 +59,11 @@ export function HomeSectionRow({ section, onPlay }: Props) {
 
   // A section that resolved with nothing relevant is dropped entirely instead
   // of padding itself with generic data.
+  // Hook must run before any early return — returning first broke React's
+  // hook order and crashed the page when rows loaded during fast scrolls.
+  const cardStyle = cardStylePref.use();
   if (state === "empty") return null;
 
-
-  const cardStyle = cardStylePref.use();
   const spotify = cardStyle === "spotify" && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
   const items = (() => {
     if (!data) return null;
