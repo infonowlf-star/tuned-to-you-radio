@@ -45,8 +45,25 @@ async function grabAudio(
 ): Promise<{ blob: Blob; type: string }> {
   const report = (p: DownloadProgress) => { onProgress?.(p.percent); onDetail?.(p); };
   const name = safeFileName(`${track.artist} - ${track.title}`, "m4a");
-  let token = await getPoToken(videoId);
   const errors: string[] = [];
+
+  // 0) Multi-platform proxy first: PeerTube → Odysee → Piped audio.
+  try {
+    const { resolveMultiPlatform } = await import("./multiPlatformProxy");
+    for (const r of await resolveMultiPlatform(track)) {
+      try {
+        const direct = await fetchDirectBlob(r.stream_url, r.mimeType, report);
+        if (!isTooSmall(direct.blob)) return direct;
+      } catch {
+        try {
+          const viaProxy = await fetchMediaBlob({ url: r.stream_url, name, audio: true }, report);
+          if (!isTooSmall(viaProxy.blob)) return { blob: viaProxy.blob, type: viaProxy.type };
+        } catch (e) { errors.push(`${r.platform}: ${e instanceof Error ? e.message : e}`); }
+      }
+    }
+  } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
+
+  let token = await getPoToken(videoId);
 
   // 1) Resolve direct URLs and fetch them from the browser.
   try {

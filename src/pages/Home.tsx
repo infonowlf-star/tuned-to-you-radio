@@ -102,13 +102,18 @@ export default function Home() {
 
   useEffect(() => {
     if (!sentinelRef.current) return;
+    let last = 0;
+    let raf = 0;
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        setVisibleCount((c) => Math.min(c + BATCH_SIZE, sections.length));
-      }
+      if (!entries.some((e) => e.isIntersecting)) return;
+      const now = Date.now();
+      if (now - last < 350) return; // throttle fast flings
+      last = now;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setVisibleCount((c) => Math.min(c + BATCH_SIZE, sections.length)));
     }, { rootMargin: "600px 0px" });
     io.observe(sentinelRef.current);
-    return () => io.disconnect();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [sections.length]);
 
   const handlePlay = useCallback((track: Track, source: Track[]) => {
