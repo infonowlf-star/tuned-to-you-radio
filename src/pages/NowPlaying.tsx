@@ -279,10 +279,10 @@ export default function NowPlaying() {
               {toTitleCase(display.artist)}
             </button>
           </div>
-          <button onClick={handleToggleLike} aria-label="Like" className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 text-foreground backdrop-blur-md", liked && "text-primary")}>
+          <button onClick={handleToggleLike} aria-label="Like" className={cn("flex h-11 w-11 items-center justify-center rounded-full text-foreground", liked && "text-primary")}>
             <Heart className="h-5 w-5" fill={liked ? "currentColor" : "none"} />
           </button>
-          <button onClick={() => setShowMore(true)} aria-label="More" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 text-foreground backdrop-blur-md">
+          <button onClick={() => setShowMore(true)} aria-label="More" className="flex h-11 w-11 items-center justify-center rounded-full text-foreground">
             <MoreHorizontal className="h-5 w-5 rotate-90" />
           </button>
         </div>
@@ -304,10 +304,10 @@ export default function NowPlaying() {
         </div>
 
         <div className="mt-6 flex items-center justify-between px-1">
-          <button onClick={toggleShuffle} aria-pressed={shuffle} aria-label="Shuffle" className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", shuffle && "text-primary")}>
+          <button onClick={toggleShuffle} aria-pressed={shuffle} aria-label="Shuffle" className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80", shuffle && "text-primary")}>
             <Shuffle className="h-5 w-5" />
           </button>
-          <button onClick={previous} aria-label="Previous track" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 h-12 w-12 text-foreground">
+          <button onClick={previous} aria-label="Previous track" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 h-12 w-12 text-foreground">
             <SkipBack className="h-5 w-5" fill="currentColor" />
           </button>
           <button
@@ -318,10 +318,10 @@ export default function NowPlaying() {
           >
             {isResolving ? <Loader2 className="h-9 w-9 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7" fill="currentColor" strokeWidth={0} /> : <Play className="ml-1 h-7 w-7" fill="currentColor" strokeWidth={0} />}
           </button>
-          <button onClick={next} aria-label="Next track" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 h-12 w-12 text-foreground">
+          <button onClick={next} aria-label="Next track" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 h-12 w-12 text-foreground">
             <SkipForward className="h-5 w-5" fill="currentColor" />
           </button>
-          <button onClick={toggleRepeat} aria-label={`Repeat: ${repeat}`} className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", repeat !== "off" && "text-primary")}>
+          <button onClick={toggleRepeat} aria-label={`Repeat: ${repeat}`} className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80", repeat !== "off" && "text-primary")}>
             {repeat === "one" ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
           </button>
         </div>
@@ -336,10 +336,17 @@ export default function NowPlaying() {
       </div>
 
       <section className="relative z-10 flex shrink-0 items-center justify-around px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5 lg:hidden">
-        <button onClick={() => navigate("/queue")} aria-label="Queue" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><ListMusic className="h-5 w-5" /></button>
-        <button onClick={() => toggleCanvas(!canvasOn)} aria-label="Video" className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80", canvasOn && "text-primary")}><MonitorPlay className="h-5 w-5" /></button>
-        <button onClick={() => navigate("/lyrics")} aria-label="Lyrics" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><Mic2 className="h-5 w-5" /></button>
-        <button onClick={() => setShowShareSheet(true)} aria-label="Share" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground/10 backdrop-blur-md transition-all duration-300 ease-out hover:bg-foreground/15 active:scale-90 text-foreground/80"><Share2 className="h-5 w-5" /></button>
+        <button onClick={() => navigate("/queue")} aria-label="Queue" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80"><ListMusic className="h-5 w-5" /></button>
+        <button onClick={() => toggleCanvas(!canvasOn)} aria-label="Video" className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80", canvasOn && "text-primary")}><MonitorPlay className="h-5 w-5" /></button>
+        <button onClick={() => navigate("/lyrics")} aria-label="Lyrics" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80"><Mic2 className="h-5 w-5" /></button>
+        <button onClick={handleDownload} aria-label="Download" className="relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80">
+          <svg viewBox="0 0 44 44" className="absolute inset-0 h-11 w-11 -rotate-90">
+            <circle cx="22" cy="22" r="11" fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth="2" />
+            {downloadStatus !== "idle" && <circle cx="22" cy="22" r="11" fill="none" stroke="hsl(var(--primary))" strokeWidth="2.2" strokeLinecap="round" strokeDasharray={2*Math.PI*11} strokeDashoffset={2*Math.PI*11*(1-(downloadStatus === "downloading" ? downloadPercent/100 : downloadStatus === "done" ? 1 : 0))} className="transition-all duration-300" />}
+          </svg>
+          {downloadStatus === "done" ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <ArrowDownCircle className="h-0 w-0 hidden" />}
+          {downloadStatus !== "done" && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>}
+        </button>
       </section>
 
       <AnimatePresence>
