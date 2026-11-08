@@ -20,6 +20,8 @@ interface DownloadModeContextValue {
   statusOf: (trackId: string) => DownloadEntry;
   startDownload: (track: Track) => Promise<void>;
   refreshDownloaded: () => Promise<void>;
+  active: { track: Track; entry: DownloadEntry }[];
+  dismiss: (trackId: string) => void;
 }
 
 const Ctx = createContext<DownloadModeContextValue | undefined>(undefined);
@@ -27,6 +29,7 @@ const Ctx = createContext<DownloadModeContextValue | undefined>(undefined);
 export function DownloadModeProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, DownloadEntry>>({});
+  const [tracks, setTracks] = useState<Record<string, Track>>({});
   const [downloadedIds, setDownloadedIds] = useState<Set<string>>(new Set());
 
   const refreshDownloaded = useCallback(async () => {
@@ -60,6 +63,7 @@ export function DownloadModeProvider({ children }: { children: ReactNode }) {
       setDownloadedIds(prev => new Set(prev).add(track.id));
       return;
     }
+    setTracks(prev => ({ ...prev, [track.id]: track }));
     setStatuses(prev => ({ ...prev, [track.id]: { status: "downloading", percent: 0 } }));
     try {
       const ok = await downloadTrack(track, undefined, undefined, (p) => {
@@ -74,16 +78,25 @@ export function DownloadModeProvider({ children }: { children: ReactNode }) {
         toast.success(`Downloaded "${track.title}"`);
       } else {
         setStatuses(prev => ({ ...prev, [track.id]: { status: "failed", percent: 0 } }));
-        toast.error(`Couldn't download "${track.title}"`);
+        toast.error(`Download failed: "${track.title}"`, { description: "Couldn't get this song. Try again later." });
       }
     } catch (e) {
       setStatuses(prev => ({ ...prev, [track.id]: { status: "failed", percent: 0 } }));
-      toast.error(`Download failed: ${e instanceof Error ? e.message : "unknown"}`);
+      toast.error(`Download failed: "${track.title}"`, { description: e instanceof Error ? e.message : "unknown" });
     }
   }, []);
 
+  const dismiss = useCallback((id: string) => {
+    setTracks(prev => { const n = { ...prev }; delete n[id]; return n; });
+  }, []);
+
+  const active = Object.values(tracks).map(track => ({
+    track,
+    entry: statuses[track.id] || { status: "idle" as DownloadStatus, percent: 0 },
+  }));
+
   return (
-    <Ctx.Provider value={{ enabled, toggle, setEnabled, statusOf, startDownload, refreshDownloaded }}>
+    <Ctx.Provider value={{ enabled, toggle, setEnabled, statusOf, startDownload, refreshDownloaded, active, dismiss }}>
       {children}
     </Ctx.Provider>
   );
