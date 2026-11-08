@@ -1,1 +1,4 @@
 project_id = "jixcwwvaqxsvjqtqqjrd"
+
+[functions.multi-proxy]
+verify_jwt = false
