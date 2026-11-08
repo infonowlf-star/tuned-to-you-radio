@@ -9,6 +9,7 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { DJProvider } from "@/context/DJContext";
 import { DownloadModeProvider } from "@/context/DownloadModeContext";
+import { DownloadsPanel } from "@/components/download/DownloadsPanel";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useCachedTracks } from "@/hooks/useCachedTracks";
 
@@ -127,7 +128,8 @@ const App = () => (
           <DownloadModeProvider>
           <AppBootstrap>
             <Toaster />
-            <Sonner />
+            <Sonner position="top-center" richColors />
+            <DownloadsPanel />
             <HashRouter>
               <Suspense fallback={<PageLoader />}>
                 <Routes>

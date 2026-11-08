@@ -9,12 +9,12 @@
 @layer base {
   :root {
     /* Neutral canvas */
-    --background: 0 0% 3%;
-    --background-elevated: 0 0% 4%;
-    --background-card: 0 0% 8%;
+    --background: 0 0% 0%;
+    --background-elevated: 0 0% 2%;
+    --background-card: 0 0% 6%;
     --foreground: 0 0% 100%;
 
-    --card: 0 0% 8%;
+    --card: 0 0% 6%;
     --card-foreground: 0 0% 100%;
 
     --popover: 0 0% 16%;
@@ -43,7 +43,7 @@
 
     --radius: 0.5rem;
 
-    --gradient-bg: linear-gradient(180deg, hsl(0 0% 7%) 0%, hsl(0 0% 7%) 100%);
+    --gradient-bg: linear-gradient(180deg, hsl(0 0% 0%) 0%, hsl(0 0% 0%) 100%);
     --gradient-card: linear-gradient(160deg, hsl(0 0% 11%) 0%, hsl(0 0% 9%) 100%);
     --gradient-primary: linear-gradient(135deg, hsl(0 84% 50%) 0%, hsl(0 88% 62%) 100%);
     --gradient-hero: linear-gradient(180deg, hsl(255 48% 34% / 0.55) 0%, hsl(0 0% 4%) 300px);
@@ -52,7 +52,7 @@
     --shadow-card: 0 8px 24px hsl(0 0% 0% / 0.5);
     --shadow-elevated: 0 16px 40px hsl(0 0% 0% / 0.6);
 
-    --sidebar-background: 0 0% 7%;
+    --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 90%;
     --sidebar-primary: 0 84% 55%;
     --sidebar-primary-foreground: 0 0% 100%;

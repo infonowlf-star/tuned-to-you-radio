@@ -51,15 +51,15 @@ async function grabAudio(
   try {
     const { resolveMultiPlatform, relayUrl } = await import("./multiPlatformProxy");
     for (const r of await resolveMultiPlatform(track)) {
+      // Everything (Piped included) goes through the server relay first.
+      try {
+        const viaProxy = await fetchDirectBlob(relayUrl(r.stream_url, name), r.mimeType, report);
+        if (!isTooSmall(viaProxy.blob)) return viaProxy;
+      } catch (e) { errors.push(`${r.platform}: ${e instanceof Error ? e.message : e}`); }
       try {
         const direct = await fetchDirectBlob(r.stream_url, r.mimeType, report);
         if (!isTooSmall(direct.blob)) return direct;
-      } catch {
-        try {
-          const viaProxy = await fetchDirectBlob(relayUrl(r.stream_url, name), r.mimeType, report);
-          if (!isTooSmall(viaProxy.blob)) return viaProxy;
-        } catch (e) { errors.push(`${r.platform}: ${e instanceof Error ? e.message : e}`); }
-      }
+      } catch { /* next */ }
     }
   } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
 
@@ -74,6 +74,13 @@ async function grabAudio(
     ];
 
     for (const candidate of candidates) {
+      // YouTube bytes go through the server first.
+      try {
+        const viaProxy = await fetchMediaBlob({ url: candidate.url, name, audio: true }, report);
+        if (!isTooSmall(viaProxy.blob)) return { blob: viaProxy.blob, type: viaProxy.type };
+      } catch (proxyError) {
+        errors.push(proxyError instanceof Error ? proxyError.message : String(proxyError));
+      }
       try {
         const { blob, type } = await fetchDirectBlob(candidate.url, candidate.mimeType, report);
         if (!isTooSmall(blob)) return { blob, type };
@@ -82,14 +89,6 @@ async function grabAudio(
         const msg = e instanceof Error ? e.message : String(e);
         errors.push(msg);
         if (msg.includes("403")) invalidatePoToken();
-
-        // 2) Same URL, but relayed through the edge proxy (fixes CORS/IP issues).
-        try {
-          const viaProxy = await fetchMediaBlob({ url: candidate.url, name, audio: true }, report);
-          if (!isTooSmall(viaProxy.blob)) return { blob: viaProxy.blob, type: viaProxy.type };
-        } catch (proxyError) {
-          errors.push(proxyError instanceof Error ? proxyError.message : String(proxyError));
-        }
       }
     }
   } catch (e) {
