@@ -5,6 +5,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
  *  ?mode=resolve&q=artist title&t=title  → [{stream_url, platform, title, mimeType}]
  *  ?mode=stream&url=...&name=...          → range-aware byte relay (CORS-safe)
  * Order: BitChute → Rumble → DTube → Odysee/LBRY → PeerTube → Piped.
+ * Public endpoint (verify_jwt=false); no user data is touched.
  */
 
 type Hit = { stream_url: string; platform: string; title: string; mimeType: string };
