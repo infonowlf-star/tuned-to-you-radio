@@ -49,15 +49,15 @@ async function grabAudio(
 
   // 0) Multi-platform proxy first: PeerTube → Odysee → Piped audio.
   try {
-    const { resolveMultiPlatform } = await import("./multiPlatformProxy");
+    const { resolveMultiPlatform, relayUrl } = await import("./multiPlatformProxy");
     for (const r of await resolveMultiPlatform(track)) {
       try {
         const direct = await fetchDirectBlob(r.stream_url, r.mimeType, report);
         if (!isTooSmall(direct.blob)) return direct;
       } catch {
         try {
-          const viaProxy = await fetchMediaBlob({ url: r.stream_url, name, audio: true }, report);
-          if (!isTooSmall(viaProxy.blob)) return { blob: viaProxy.blob, type: viaProxy.type };
+          const viaProxy = await fetchDirectBlob(relayUrl(r.stream_url, name), r.mimeType, report);
+          if (!isTooSmall(viaProxy.blob)) return viaProxy;
         } catch (e) { errors.push(`${r.platform}: ${e instanceof Error ? e.message : e}`); }
       }
     }
