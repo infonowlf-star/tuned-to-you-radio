@@ -601,7 +601,7 @@ export function GlobalAudioPlayer() {
             resolveMultiPlatform(track),
             new Promise<never[]>((r) => setTimeout(() => r([]), 9000)),
           ]);
-          if (hits[0]) result = { url: relayUrl(hits[0].stream_url, track.title), instance: hits[0].platform };
+          if (hits[0]) result = { url: relayUrl(hits[0].stream_url, track.title) };
         } catch { /* fall back to iframe */ }
       }
       if (!result) return false;
