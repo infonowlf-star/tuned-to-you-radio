@@ -183,3 +183,9 @@ html[data-cards="classic"] .rn-card > div:first-child { border-radius: 1rem; box
 
 /* Spotify card mode on every screen size */
 html[data-cards="spotify"] .rn-card { background: hsl(var(--card) / 0.6); padding: 0.5rem; border-radius: 0.5rem; }
+
+/* Artwork shape preference + lifted artwork */
+.rn-art { border-radius: 6px; box-shadow: 0 8px 20px -6px hsl(0 0% 0% / 0.8); }
+html[data-art="round"] .rn-art { border-radius: 9999px; }
+html[data-art="round"] .rn-card img { border-radius: 9999px; }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
