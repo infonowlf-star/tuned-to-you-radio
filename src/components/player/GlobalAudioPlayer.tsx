@@ -592,6 +592,18 @@ export function GlobalAudioPlayer() {
 
     try {
       if (!result) result = await getPipedAudioUrl(videoId, 6000);
+      if (!result) {
+        // Piped is down: ask our server for a direct stream so the booster
+        // and FX can work (the YouTube video player can't be boosted).
+        try {
+          const { resolveMultiPlatform, relayUrl } = await import("@/services/multiPlatformProxy");
+          const hits = await Promise.race([
+            resolveMultiPlatform(track),
+            new Promise<never[]>((r) => setTimeout(() => r([]), 9000)),
+          ]);
+          if (hits[0]) result = { url: relayUrl(hits[0].stream_url, track.title) };
+        } catch { /* fall back to iframe */ }
+      }
       if (!result) return false;
       if (activeTrackIdRef.current !== track.id) return true; // user moved on
 
@@ -642,7 +654,7 @@ export function GlobalAudioPlayer() {
       audio.setAttribute("webkit-playsinline", "");
       if (activeTrackIdRef.current !== track.id) return true;
       audio.autoplay = true;
-      if (!isLocalSource) attachFx(audio);
+      attachFx(audio);
       audioRef.current = audio;
 
       if ("mediaSession" in navigator) {
