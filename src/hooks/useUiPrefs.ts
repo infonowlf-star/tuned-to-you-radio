@@ -14,6 +14,12 @@ function makePref(key: string, def: string) {
 export const rightPanelPref = makePref("routenet_right_panel_v2", "open");
 export const cardStylePref = makePref("routenet_card_style", "spotify");
 
+export const artworkShapePref = makePref("routenet_artwork_shape", "square");
+
+export function applyArtworkShape(v = artworkShapePref.read()) {
+  document.documentElement.dataset.art = v;
+}
+
 export function applyCardStyle(v = cardStylePref.read()) {
   document.documentElement.dataset.cards = v;
 }

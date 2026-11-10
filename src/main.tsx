@@ -8,9 +8,11 @@ const savedTheme = localStorage.getItem("tunestream-theme") || "dark";
 document.documentElement.classList.add(savedTheme);
 
 const root = document.getElementById("root");
-import { applyCardStyle } from "./hooks/useUiPrefs";
+import { applyCardStyle, applyArtworkShape } from "./hooks/useUiPrefs";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 applyCardStyle();
+applyArtworkShape();
+try { const t = JSON.parse(localStorage.getItem("routenet-profile-toggles") || "{}"); document.documentElement.classList.toggle("reduce-motion", !!t.reduceMotion); } catch {}
 if (root) createRoot(root).render(<AppErrorBoundary><App /></AppErrorBoundary>);
 window.addEventListener("unhandledrejection", (e) => { console.warn("Unhandled:", e.reason); e.preventDefault(); });
 registerAppPwa();
