@@ -131,7 +131,6 @@ export function DesktopPlayerBar() {
             <Mic2 className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowPlaylistDialog(true)} aria-label="Add to playlist"><Plus className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className={cn("h-8 w-8", downloadStatus === "done" && "text-primary", downloadStatus === "failed" && "text-destructive")} onClick={handleDownload} aria-label="Download song" title="Download">{downloadStatus === "downloading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowDownCircle className="h-4 w-4" />}</Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/queue")} aria-label="Open queue"><ListMusic className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" disabled={!canRecall} onClick={recall} aria-label="Recall previous song and queue" title="Recall"><Undo2 className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.dispatchEvent(new Event("open-desktop-sync"))} aria-label="Sync with phone" title="Sync with phone"><QrCode className="h-4 w-4" /></Button>
