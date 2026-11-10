@@ -1,10 +1,16 @@
 import { useState } from "react";
 import { Download, X, Check, AlertCircle, ChevronDown } from "lucide-react";
-import { useDownloadMode } from "@/context/DownloadModeContext";
+import type { DownloadEntry } from "@/context/DownloadModeContext";
+import type { Track } from "@/data/mockData";
 
 /** Floating downloads section: tap the pill to see each song's live progress. */
-export function DownloadsPanel() {
-  const { active, dismiss } = useDownloadMode();
+export function DownloadsPanel({
+  active,
+  dismiss,
+}: {
+  active: { track: Track; entry: DownloadEntry }[];
+  dismiss: (trackId: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   if (!active.length) return null;
   const running = active.filter(a => a.entry.status === "downloading");

@@ -3,10 +3,11 @@ import { Track } from "@/data/mockData";
 import { downloadTrack } from "@/services/downloadService";
 import { isSongDownloaded } from "@/services/indexedDBService";
 import { toast } from "sonner";
+import { DownloadsPanel } from "@/components/download/DownloadsPanel";
 
 export type DownloadStatus = "idle" | "downloading" | "done" | "failed";
 
-interface DownloadEntry {
+export interface DownloadEntry {
   status: DownloadStatus;
   percent: number;
   received?: number;
@@ -98,6 +99,7 @@ export function DownloadModeProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ enabled, toggle, setEnabled, statusOf, startDownload, refreshDownloaded, active, dismiss }}>
       {children}
+      <DownloadsPanel active={active} dismiss={dismiss} />
     </Ctx.Provider>
   );
 }
