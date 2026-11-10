@@ -229,7 +229,11 @@ export default function Library() {
               <motion.button key={item.id + i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }}
                 onClick={item.onClick}
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-muted/15">
-                {item.artwork ? (
+                {item.type === "liked" ? (
+                  <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-[4px] bg-gradient-to-br from-indigo-700 via-violet-500 to-sky-200 shadow-card">
+                    <Heart className="h-6 w-6 text-foreground" fill="currentColor" />
+                  </div>
+                ) : item.artwork ? (
                   <div className={`h-14 w-14 flex-shrink-0 overflow-hidden ${item.type === "artist" ? "rounded-full" : "rounded-[4px]"}`}>
                     <img src={item.artwork} alt="" className="h-full w-full object-cover" loading="lazy" />
                   </div>

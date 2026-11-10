@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { artworkShapePref, applyArtworkShape } from "@/hooks/useUiPrefs";
 
 type Row = { key: string; label: string; desc?: string; to?: string };
 const SECTIONS: { title: string; rows: Row[] }[] = [
@@ -55,10 +56,28 @@ export function ProfileSettingsList() {
     const next = { ...vals, [k]: v };
     setVals(next);
     localStorage.setItem(STORE, JSON.stringify(next));
+    // Live side effects so each switch actually changes the app.
+    if (k === "reduceMotion") document.documentElement.classList.toggle("reduce-motion", v);
+    if (k === "gapless" || k === "automix") window.dispatchEvent(new Event("crossfade-prefs-changed"));
+    if (k === "normalize" || k === "mono") window.dispatchEvent(new CustomEvent("audio-prefs-changed", { detail: next }));
+    window.dispatchEvent(new CustomEvent("profile-toggles-changed", { detail: next }));
   };
+  const shape = artworkShapePref.use();
 
   return (
     <div className="space-y-7">
+      <section>
+        <h3 className="mb-3 text-[17px] font-bold text-foreground">Artwork shape</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {(["square", "round"] as const).map((s) => (
+            <button key={s} onClick={() => { artworkShapePref.set(s); applyArtworkShape(s); }}
+              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${shape === s ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
+              <span className={`h-5 w-5 bg-current/40 border-2 border-current ${s === "round" ? "rounded-full" : "rounded-[3px]"}`} />
+              {s === "square" ? "Square" : "Round"}
+            </button>
+          ))}
+        </div>
+      </section>
       {SECTIONS.map((s) => (
         <section key={s.title}>
           <h3 className="mb-3 text-[17px] font-bold text-foreground">{s.title}</h3>
