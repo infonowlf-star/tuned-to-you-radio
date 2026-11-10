@@ -22,7 +22,7 @@ const NEON = [
 const neonFor = (k: string | number = "") => NEON[Math.abs([...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % NEON.length];
 let skelIdx = 0;
 const ART =
-  "overflow-hidden rounded-[4px] shadow-card transition-all duration-300 group-hover:shadow-elevated";
+  "rn-art overflow-hidden rounded-[4px] shadow-card transition-all duration-300 group-hover:shadow-elevated";
 const IMG = "h-full w-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.06]";
 /** Circular green play affordance shared by every card. */
 const PLAY_FAB =
