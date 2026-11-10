@@ -8,7 +8,7 @@ const savedTheme = localStorage.getItem("tunestream-theme") || "dark";
 document.documentElement.classList.add(savedTheme);
 
 const root = document.getElementById("root");
-import { applyCardStyle } from "./hooks/useUiPrefs";
+import { applyCardStyle, applyArtworkShape } from "./hooks/useUiPrefs";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 applyCardStyle();
 applyArtworkShape();
