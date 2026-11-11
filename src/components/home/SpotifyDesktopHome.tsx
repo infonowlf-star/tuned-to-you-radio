@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Play, Instagram, Facebook } from "lucide-react";
 import type { Track } from "@/data/mockData";
-import { getChart, getArtistRadio, getLocalChart } from "@/services/deezer";
+import { getChart, getArtistRadio, getLocalChart, getEditorialReleases } from "@/services/deezer";
 
 type Artist = { id: number; name: string; picture: string };
 type Album = { id: number; title: string; cover: string; artist: string };
@@ -51,7 +51,11 @@ function Card({ img, round, title, sub, onClick, overlay }: { img?: string; roun
 export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[]) => void }) {
   const navigate = useNavigate();
   const [raw, setRaw] = useState<any[]>([]);
-  useEffect(() => { getChart(50).then(setRaw).catch(() => setRaw([])); }, []);
+  const [rel, setRel] = useState<Album[]>([]);
+  useEffect(() => {
+    getChart(50).then(setRaw).catch(() => setRaw([]));
+    getEditorialReleases(20).then((d: any[]) => setRel(d.map((a) => ({ id: a.id, title: a.title, cover: a.cover_big || a.cover_medium, artist: a.artist?.name || "" })))).catch(() => {});
+  }, []);
 
   const tracks = raw.map(toTrack);
   const artists: Artist[] = []; const albums: Album[] = [];
@@ -78,7 +82,7 @@ export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[
         {artists.slice(0, 12).map((a) => <Card key={a.id} round img={a.picture} title={a.name} sub="Artist" onClick={() => navigate(`/artist/${a.id}`)} />)}
       </Row>
       <Row title="Popular albums and singles">
-        {albums.slice(0, 12).map((a) => <Card key={a.id} img={a.cover} title={a.title} sub={a.artist} onClick={() => navigate(`/album/${a.id}`)} />)}
+        {(rel.length ? rel : albums).slice(0, 12).map((a) => <Card key={a.id} img={a.cover} title={a.title} sub={a.artist} onClick={() => navigate(`/album/${a.id}`)} />)}
       </Row>
       <Row title="Popular radio">
         {artists.slice(0, 10).map((a, i) => {
