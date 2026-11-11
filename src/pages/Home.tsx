@@ -15,6 +15,7 @@ import { AppLogo } from "@/components/brand/AppLogo";
 import { HomeFilterPills, type HomeFilter } from "@/components/home/HomeFilterPills";
 import { Button } from "@/components/ui/button";
 import { RadioSpotlightCard } from "@/components/home/RadioSpotlightCard";
+import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -163,8 +164,9 @@ export default function Home() {
 
   return (
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 hidden h-[340px] lg:block" style={{ background: "var(--gradient-hero)" }} />
-      <header className="sticky top-0 z-30 hidden lg:block">
+      <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
+      <div className="hidden lg:block"><SpotifyDesktopHome onPlay={(t, list) => playTrack(t, list)} /></div>
+      <header className="hidden">
         <div className="px-8 pb-3 pt-5">
           <div className="flex items-center justify-between gap-3">
             <HomeFilterPills value={filter} onChange={setFilter} />
@@ -173,7 +175,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="relative space-y-4 bg-background px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
+      <main className="relative space-y-4 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
         <h1 className="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">{greeting()}</h1>
         
         <QuickAccessGrid />
