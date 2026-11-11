@@ -56,6 +56,20 @@ export function DesktopSidebar() {
             <Plus className="h-4 w-4" />
           </Button>
         </div>
+        {playlists.length === 0 && (
+          <div className="mb-4 space-y-4 px-1">
+            <div className="rounded-lg bg-muted/50 px-5 py-4">
+              <p className="text-[15px] font-bold text-foreground">Create your first playlist</p>
+              <p className="mt-1 text-[13px] text-foreground/90">It's easy, we'll help you</p>
+              <button onClick={() => navigate("/create-playlist")} className="mt-5 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-bold text-background transition-transform hover:scale-105">Create playlist</button>
+            </div>
+            <div className="rounded-lg bg-muted/50 px-5 py-4">
+              <p className="text-[15px] font-bold text-foreground">Let's find some podcasts to follow</p>
+              <p className="mt-1 text-[13px] text-foreground/90">We'll keep you updated on new episodes</p>
+              <button onClick={() => navigate("/podcasts")} className="mt-5 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-bold text-background transition-transform hover:scale-105">Browse podcasts</button>
+            </div>
+          </div>
+        )}
         <div className="mb-3 flex flex-wrap gap-2 px-2">
           {[{ l: "Playlists", p: "/library" }, { l: "Podcasts & Shows", p: "/podcasts" }, { l: "Albums", p: "/library" }, { l: "Artists", p: "/library" }].map((c, i) => (
             <button key={c.l} onClick={() => navigate(c.p)} className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors", i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted")}>{c.l}</button>
