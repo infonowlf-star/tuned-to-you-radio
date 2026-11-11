@@ -165,7 +165,7 @@ export default function Home() {
   return (
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
-      <div className="hidden lg:block"><SpotifyDesktopHome onPlay={(t, list) => playTrack(t, list)} /></div>
+      <div className="hidden lg:block"><SpotifyDesktopHome sections={sections} onPlay={handlePlay} /></div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">
           <div className="flex items-center justify-between gap-3">

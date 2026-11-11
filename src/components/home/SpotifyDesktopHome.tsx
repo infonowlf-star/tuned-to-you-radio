@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Play, Instagram, Facebook } from "lucide-react";
 import type { Track } from "@/data/mockData";
+import type { SectionDescriptor } from "@/services/homeFeedEngine";
+import { DesktopFeedRow } from "./DesktopFeedRow";
 import { getChart, getArtistRadio, getLocalChart, getEditorialReleases } from "@/services/deezer";
 
 type Artist = { id: number; name: string; picture: string };
@@ -48,7 +50,7 @@ function Card({ img, round, title, sub, onClick, overlay }: { img?: string; roun
   );
 }
 
-export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[]) => void }) {
+export function SpotifyDesktopHome({ onPlay, sections = [] }: { onPlay: (t: Track, list: Track[]) => void; sections?: SectionDescriptor[] }) {
   const navigate = useNavigate();
   const [raw, setRaw] = useState<any[]>([]);
   const [rel, setRel] = useState<Album[]>([]);
@@ -75,15 +77,7 @@ export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[
 
   return (
     <div className="px-8 pt-6">
-      <Row title="Trending songs">
-        {tracks.slice(0, 12).map((t) => <Card key={t.id} img={t.artwork} title={t.title} sub={t.artist} onClick={() => onPlay(t, tracks)} />)}
-      </Row>
-      <Row title="Popular artists">
-        {artists.slice(0, 12).map((a) => <Card key={a.id} round img={a.picture} title={a.name} sub="Artist" onClick={() => navigate(`/artist/${a.id}`)} />)}
-      </Row>
-      <Row title="Popular albums and singles">
-        {(rel.length ? rel : albums).slice(0, 12).map((a) => <Card key={a.id} img={a.cover} title={a.title} sub={a.artist} onClick={() => navigate(`/album/${a.id}`)} />)}
-      </Row>
+      {sections.slice(0, 3).map((sec) => <DesktopFeedRow key={sec.id} section={sec} onPlay={onPlay} />)}
       <Row title="Popular radio">
         {artists.slice(0, 10).map((a, i) => {
           const others = artists.filter((x) => x.id !== a.id).slice(i % 5, (i % 5) + 2);
@@ -103,6 +97,7 @@ export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[
           );
         })}
       </Row>
+      {sections.slice(3, 6).map((sec) => <DesktopFeedRow key={sec.id} section={sec} onPlay={onPlay} />)}
       <Row title="Featured Charts">
         {CHARTS.map((c, i) => (
           <Card key={i} sub={c.sub} onClick={() => playChart(c.country)}
@@ -124,6 +119,7 @@ export function SpotifyDesktopHome({ onPlay }: { onPlay: (t: Track, list: Track[
             } />
         ))}
       </Row>
+      {sections.slice(6).map((sec) => <DesktopFeedRow key={sec.id} section={sec} onPlay={onPlay} />)}
       <SpotifyDesktopFooter />
     </div>
   );
