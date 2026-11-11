@@ -195,3 +195,5 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   button.rounded-md, a.rounded-md { border-radius: 9999px; }
   .music-card:hover { background: hsl(0 0% 12%); transform: none; }
 }
+
+@layer utilities { .no-scrollbar{scrollbar-width:none} .no-scrollbar::-webkit-scrollbar{display:none} }
