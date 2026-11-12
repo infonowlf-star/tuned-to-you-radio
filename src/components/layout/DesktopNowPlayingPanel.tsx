@@ -52,7 +52,7 @@ export function DesktopNowPlayingPanel() {
       ) : currentTrack ? (
         <>
           {/* 16:9 video card — the song's canvas video plays here, artwork shows until it starts */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
+          <div className="relative aspect-[4/5] max-h-[58vh] w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
             <VideoCanvas
               trackId={currentTrack.id}
               artwork={currentTrack.artwork || ""}

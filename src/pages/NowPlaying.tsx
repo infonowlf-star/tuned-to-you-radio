@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { AudioFxPanel } from "@/components/player/AudioFxPanel";
 import { usePlayer } from "@/context/PlayerContext";
+import { artworkShapePref, applyArtworkShape } from "@/hooks/useUiPrefs";
 import { cn } from "@/lib/utils";
 import { SyncedVideoPanel } from "@/components/nowplaying/SyncedVideoPanel";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
@@ -51,6 +52,8 @@ export default function NowPlaying() {
   const toggleCanvas = (on: boolean) => { localStorage.setItem("routenet_canvas_on", on ? "1" : "0"); setCanvasOn(on); };
   const showCanvas = canvasOn && videoActive;
   const [volume, setVolume] = useState(() => getGlobalVolume());
+  const artShape = artworkShapePref.use();
+  const toggleArtShape = () => { const v = artShape === "round" ? "square" : "round"; artworkShapePref.set(v); applyArtworkShape(v); };
   /** Deezer metadata for the current song (title / artist / album / hi-res art). */
   const [meta, setMeta] = useState<DeezerMeta | null>(null);
 
@@ -257,7 +260,8 @@ export default function NowPlaying() {
               key={currentTrack.id}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="aspect-square w-full max-w-[min(78vw,38dvh)] overflow-hidden rounded-xl shadow-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)]"
+              className={cn("aspect-square w-full max-w-[min(78vw,38dvh)] overflow-hidden shadow-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)] transition-[border-radius] duration-500", artShape === "round" ? "rounded-full" : "rounded-xl")}
+              data-x="-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)]"
             >
               {isResolving ? (
                 <div className="flex h-full w-full items-center justify-center bg-secondary"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
@@ -372,6 +376,7 @@ export default function NowPlaying() {
                   { icon: Volume2, label: "Sleep timer", action: () => navigate("/sleep-timer") },
                   { icon: ArrowDownCircle, label: downloadStatus === "done" ? "Downloaded" : "Download", action: handleDownload },
                   { icon: Share2, label: "Share", action: () => setShowShareSheet(true) },
+                  { icon: CheckCircle2, label: artShape === "round" ? "Square artwork" : "Round artwork", action: toggleArtShape },
                 ].map(({ icon: Icon, label, action }) => (
                   <Button key={label} variant="ghost" onClick={() => { action(); setShowMore(false); }} className="justify-start rounded-xl px-3 text-sm font-bold">
                     <Icon className="h-4 w-4 text-primary" />{label}
