@@ -41,7 +41,7 @@ export function QuickAccessGrid() {
   if (recentSongs.length === 0) return null;
 
   return (
-    <section className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-x-3 lg:gap-y-2 lg:[&>*:nth-child(n+7)]:hidden 2xl:grid-cols-4 2xl:[&>*:nth-child(n+7)]:flex">
+    <section className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-2 [&>*:nth-child(n+9)]:hidden">
       {recentSongs.map((t) => (
         <Button
           variant="ghost"
