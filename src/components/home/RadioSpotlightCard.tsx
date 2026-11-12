@@ -1,64 +1,79 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Play, Loader2, Radio } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Play, Loader2 } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { ytSongs } from "@/services/youtubeHome";
 
 const GENRES = [
-  { name: "Afrobeats", from: "from-amber-500", to: "to-rose-700", blurb: "Non-stop Afro hits, picked for you" },
-  { name: "Hip Hop", from: "from-red-600", to: "to-zinc-900", blurb: "Hard beats and big verses" },
-  { name: "Lo-Fi", from: "from-sky-500", to: "to-indigo-900", blurb: "Chill beats to focus and relax" },
-  { name: "Amapiano", from: "from-emerald-500", to: "to-teal-900", blurb: "Log drums all night long" },
-  { name: "R&B", from: "from-fuchsia-600", to: "to-purple-950", blurb: "Smooth vocals, late-night vibes" },
-  { name: "Pop", from: "from-pink-500", to: "to-orange-700", blurb: "Today's biggest pop songs" },
+  { name: "Afrobeats", blurb: "Non-stop Afro hits, picked for you" },
+  { name: "Hip Hop", blurb: "Hard beats and big verses" },
+  { name: "Lo-Fi", blurb: "Chill beats to focus and relax" },
+  { name: "Amapiano", blurb: "Log drums all night long" },
+  { name: "R&B", blurb: "Smooth vocals, late-night vibes" },
+  { name: "Pop", blurb: "Today's biggest pop songs" },
 ];
+const CLIP_SECONDS = 15;
 
+/** Square video card: plays a muted 15s clip of each song, then slides to the next. */
 export function RadioSpotlightCard({ index, onPlay }: { index: number; onPlay: (t: Track, src: Track[]) => void }) {
   const g = GENRES[index % GENRES.length];
-  const [songs, setSongs] = useState<Track[] | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [songs, setSongs] = useState<Track[]>([]);
+  const [pos, setPos] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const start = async () => {
-    let list = songs;
-    if (!list) {
-      setLoading(true);
-      list = await ytSongs(`${g.name} hits`, 15).catch(() => []);
-      setLoading(false);
-      setSongs(list);
-    }
-    if (list?.length) onPlay(list[0], list);
-  };
+  useEffect(() => {
+    let alive = true;
+    ytSongs(`${g.name} official music video`, 12).catch(() => []).then((l) => {
+      if (!alive) return;
+      setSongs((l || []).filter((t) => t.youtubeId)); setLoading(false);
+    });
+    return () => { alive = false; };
+  }, [g.name]);
+
+  useEffect(() => {
+    if (songs.length < 2) return;
+    const id = setTimeout(() => setPos((p) => (p + 1) % songs.length), CLIP_SECONDS * 1000);
+    return () => clearTimeout(id);
+  }, [pos, songs.length]);
+
+  const cur = songs[pos];
+  const start = 45;
 
   return (
-    <section className={`overflow-hidden rounded-2xl bg-gradient-to-br ${g.from} ${g.to} p-4 shadow-elevated lg:p-6`}>
-      <div className="flex items-center gap-4">
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-foreground/10 ring-4 ring-foreground/20 lg:h-32 lg:w-32">
-          <Radio className="h-10 w-10 text-foreground lg:h-14 lg:w-14" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground/70">Genre radio</p>
-          <h3 className="text-xl font-extrabold text-foreground lg:text-3xl">{g.name} Radio</h3>
-          <p className="mt-1 line-clamp-2 text-xs text-foreground/80 lg:text-sm">{g.blurb}</p>
-        </div>
-        <motion.button whileTap={{ scale: 0.9 }} onClick={start} aria-label={`Play ${g.name} radio`}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow lg:h-14 lg:w-14">
-          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="ml-0.5 h-5 w-5" fill="currentColor" />}
-        </motion.button>
-      </div>
-      <AnimatePresence>
-        {songs && songs.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="scrollbar-hide mt-4 flex gap-3 overflow-x-auto">
-            {songs.map((t, i) => (
-              <motion.button key={t.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                onClick={() => onPlay(t, songs)} className="w-28 shrink-0 text-left lg:w-36">
-                <img src={t.artwork} alt="" loading="lazy" className="rn-art aspect-square w-full object-cover shadow-card" />
-                <p className="mt-1 truncate text-[11px] font-semibold text-foreground">{t.title}</p>
-                <p className="truncate text-[10px] text-foreground/70">{t.artist}</p>
-              </motion.button>
-            ))}
+    <section className="w-full max-w-[420px]">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Genre radio</p>
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted shadow-elevated">
+        {loading && <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>}
+        {cur && (
+          <motion.div key={cur.id} initial={{ x: "100%" }} animate={{ x: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="absolute inset-0">
+            <img src={cur.artwork} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <iframe
+              title={cur.title}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-full w-[178%] -translate-x-1/2 -translate-y-1/2"
+              src={`https://www.youtube-nocookie.com/embed/${cur.youtubeId}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&start=${start}&end=${start + CLIP_SECONDS}`}
+              allow="autoplay; encrypted-media"
+            />
           </motion.div>
         )}
-      </AnimatePresence>
+        <div className="absolute inset-x-0 top-0 flex gap-1 p-2">
+          {songs.map((s, i) => (
+            <div key={s.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-foreground/30">
+              {i === pos && <motion.div key={pos} className="h-full bg-foreground" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: CLIP_SECONDS, ease: "linear" }} />}
+              {i < pos && <div className="h-full w-full bg-foreground" />}
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 bg-gradient-to-t from-background/90 to-transparent p-4">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-lg font-extrabold text-foreground">{g.name} Radio</h3>
+            <p className="truncate text-xs text-foreground/80">{cur ? `${cur.title} · ${cur.artist}` : g.blurb}</p>
+          </div>
+          <motion.button whileTap={{ scale: 0.9 }} disabled={!cur} onClick={() => cur && onPlay(cur, songs.slice(pos).concat(songs.slice(0, pos)))}
+            aria-label={`Play ${g.name} radio`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow">
+            <Play className="ml-0.5 h-5 w-5" fill="currentColor" />
+          </motion.button>
+        </div>
+      </div>
     </section>
   );
 }
