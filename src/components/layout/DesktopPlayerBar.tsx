@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Volume2, VolumeX, MonitorSpeaker, PanelRight, Maximize2, ArrowDownCircle, Heart, ListMusic, Loader2, Mic2, Pause, Play, Plus, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Undo2, QrCode, Zap } from "lucide-react";
+import { Volume2, VolumeX, MonitorSpeaker, PanelRight, Maximize2, ArrowDownCircle, Heart, ListMusic, Loader2, Mic2, Pause, Play, Plus, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Undo2, QrCode, Zap, MoreHorizontal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,8 @@ import { AddToPlaylistDialog } from "@/components/AddToPlaylistDialog";
 import { setGlobalVolume, getGlobalVolume, seekGlobalAudio } from "@/components/player/GlobalAudioPlayer";
 import { usePlayer } from "@/context/PlayerContext";
 import { cn } from "@/lib/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AudioFxPanel, useFx } from "@/components/player/AudioFxPanel";
 import { rightPanelPref } from "@/hooks/useUiPrefs";
 import { isDesktopViewport, toggleDesktopLyrics, useDesktopLyricsOpen } from "@/hooks/useDesktopLyrics";
@@ -31,6 +32,7 @@ export function DesktopPlayerBar() {
   const fx = useFx();
   const changeVol = (v: number) => { setVolume(v); setGlobalVolume(v); };
   const [showPlaylistDialog, setShowPlaylistDialog] = useState(false);
+  const [fxOpen, setFxOpen] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<"idle" | "downloading" | "done" | "failed">("idle");
 
   useEffect(() => {
@@ -130,24 +132,27 @@ export function DesktopPlayerBar() {
           >
             <Mic2 className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowPlaylistDialog(true)} aria-label="Add to playlist"><Plus className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/queue")} aria-label="Open queue"><ListMusic className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" disabled={!canRecall} onClick={recall} aria-label="Recall previous song and queue" title="Recall"><Undo2 className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.dispatchEvent(new Event("open-desktop-sync"))} aria-label="Sync with phone" title="Sync with phone"><QrCode className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toast("Playing on this device")} aria-label="Connect to a device"><MonitorSpeaker className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => changeVol(volume > 0 ? 0 : 0.8)} aria-label="Mute">{volume > 0 ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</Button>
           <input aria-label="Volume" type="range" min="0" max="100" value={Math.round(volume * 100)} onChange={(e) => changeVol(Number(e.target.value) / 100)} className="h-1 w-24 accent-primary" />
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className={cn("relative h-8 w-8", (fx.boost > 1 || fx.bass || fx.voice || fx.pitch) && "text-primary")} aria-label="Volume booster and FX"><Zap className="h-4 w-4" />{fx.boost > 1 && <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{fx.boost.toFixed(1)}x</span>}</Button>
-            </PopoverTrigger>
-            <PopoverContent side="top" align="end" className="w-72"><AudioFxPanel /></PopoverContent>
-          </Popover>
-          <Button variant="ghost" size="icon" className={cn("hidden h-8 w-8 xl:inline-flex", panelOpen && "text-primary")} onClick={() => rightPanelPref.set(panelOpen ? "closed" : "open")} aria-label="Now playing view"><PanelRight className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/now-playing")} aria-label="Full screen"><Maximize2 className="h-4 w-4" /></Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className={cn("relative h-8 w-8", fx.boost > 1 && "text-primary")} aria-label="More options"><MoreHorizontal className="h-4 w-4" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-56">
+              <DropdownMenuItem onSelect={() => setShowPlaylistDialog(true)}><Plus className="mr-2 h-4 w-4" />Add to playlist</DropdownMenuItem>
+              <DropdownMenuItem disabled={!canRecall} onSelect={() => recall()}><Undo2 className="mr-2 h-4 w-4" />Recall previous queue</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFxOpen(true)}><Zap className="mr-2 h-4 w-4" />Volume booster & FX{fx.boost > 1 ? ` (${fx.boost.toFixed(1)}x)` : ""}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => rightPanelPref.set(panelOpen ? "closed" : "open")}><PanelRight className="mr-2 h-4 w-4" />{panelOpen ? "Hide" : "Show"} now playing view</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => window.dispatchEvent(new Event("open-desktop-sync"))}><QrCode className="mr-2 h-4 w-4" />Sync with phone</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toast("Playing on this device")}><MonitorSpeaker className="mr-2 h-4 w-4" />Connect to a device</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </footer>
 
+      <Dialog open={fxOpen} onOpenChange={setFxOpen}><DialogContent className="max-w-sm"><DialogTitle>Volume booster & FX</DialogTitle><AudioFxPanel /></DialogContent></Dialog>
       <AddToPlaylistDialog isOpen={showPlaylistDialog} onClose={() => setShowPlaylistDialog(false)} track={currentTrack} />
     </>
   );

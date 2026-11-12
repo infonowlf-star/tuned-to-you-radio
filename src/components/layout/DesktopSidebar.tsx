@@ -56,7 +56,7 @@ export function DesktopSidebar() {
             <Plus className="h-4 w-4" />
           </Button>
         </div>
-        {playlists.length === 0 && (
+        {playlists.length === 0 && liked.length === 0 && albums.length === 0 && (
           <div className="mb-4 space-y-4 px-1">
             <div className="rounded-lg bg-muted/50 px-5 py-4">
               <p className="text-[15px] font-bold text-foreground">Create your first playlist</p>
@@ -70,11 +70,11 @@ export function DesktopSidebar() {
             </div>
           </div>
         )}
-        <div className="mb-3 flex flex-wrap gap-2 px-2">
+        {(playlists.length > 0 || liked.length > 0 || albums.length > 0) && <div className="mb-3 flex flex-wrap gap-2 px-2">
           {[{ l: "Playlists", p: "/library" }, { l: "Podcasts & Shows", p: "/podcasts" }, { l: "Albums", p: "/library" }, { l: "Artists", p: "/library" }].map((c, i) => (
             <button key={c.l} onClick={() => navigate(c.p)} className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors", i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted")}>{c.l}</button>
           ))}
-        </div>
+        </div>}
         <div className="mb-2 flex items-center justify-between px-2 text-muted-foreground">
           <Search className="h-4 w-4" />
           <span className="flex items-center gap-1.5 text-[13px]">Recents <Clock3 className="h-3.5 w-3.5" /></span>
