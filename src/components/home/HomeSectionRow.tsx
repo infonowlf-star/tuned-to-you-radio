@@ -4,6 +4,7 @@ import type { SectionDescriptor, SectionResult } from "@/services/homeFeedEngine
 import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
 import { cardStylePref } from "@/hooks/useUiPrefs";
+import { PastelMixCard } from "./PastelMixCard";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
 
 interface Props {
@@ -67,6 +68,23 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   const spotify = cardStyle === "spotify" && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
   const items = (() => {
     if (!data) return null;
+    // Radio, Top Picks, Featured and Made For You use the pastel 3-photo cards.
+    const pastel = /(radio|top picks|featured|made for you|mix)/i.test(`${section.title} ${data.title || ""}`);
+    if (pastel && data.songs?.length) {
+      const songs = data.songs;
+      const groups: Track[][] = [];
+      for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));
+      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : "MIX";
+      return groups.map((g, i) => {
+        const names = [...new Set(g.map((t) => t.artist))];
+        return (
+          <PastelMixCard key={g[0].id} index={i} badge={badge} title={names[0] || g[0].title}
+            images={g.map((t) => t.artwork || "/placeholder.svg")}
+            sub={names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
+            onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />
+        );
+      });
+    }
     if (spotify) {
       if (section.kind === "videos" && data.videos?.length) {
         const src = data.videos.slice(0, 20).map((x) => ({ id: `yt-${x.videoId}`, title: x.title, artist: x.artist, album: "", artwork: x.thumbnail, duration: x.duration || 0, youtubeId: x.videoId } as Track));
