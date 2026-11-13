@@ -4,6 +4,7 @@ import { Play } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import type { SectionDescriptor, SectionResult } from "@/services/homeFeedEngine";
 import { cached, peekCached } from "@/services/homeCache";
+import { PastelMixCard } from "./PastelMixCard";
 
 const TTL = 6 * 60 * 60 * 1000;
 const count = (r: SectionResult) =>
@@ -63,8 +64,21 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
   if (data) {
     const vids = (data.videos || []).map((v) => ({ id: `yt-${v.videoId}`, title: v.title, artist: v.artist, album: "", artwork: v.thumbnail, duration: v.duration || 0, youtubeId: v.videoId } as Track));
     const songs = data.songs?.length ? data.songs : vids;
-    if (songs.length) items = songs.slice(0, 20).map((t) => <Card key={t.id} img={t.artwork} title={t.title} sub={t.artist} onClick={() => onPlay(t, songs)} />);
-    else if (data.albums?.length) items = data.albums.slice(0, 20).map((a) => <Card key={a.id} img={a.cover} title={a.title} sub={a.artist} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />);
+    const mix = /(radio|top picks|featured|made for you|mix)/i.test(`${section.title} ${data.title || ""}`);
+    if (songs.length && mix) {
+      const groups: Track[][] = [];
+      for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));
+      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : "MIX";
+      items = groups.map((g, i) => {
+        const names = [...new Set(g.map((t) => t.artist))];
+        return <PastelMixCard key={g[0].id} index={i} badge={badge} title={names[0] || g[0].title}
+          images={g.map((t) => t.artwork || "/placeholder.svg")}
+          sub={names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
+          onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />;
+      });
+    }
+    else if (songs.length) items = songs.slice(0, 20).map((t, i) => <PastelMixCard key={t.id} variant="song" index={i} badge="SONG" title={t.title} images={[t.artwork || "/placeholder.svg"]} sub={t.artist} onClick={() => onPlay(t, songs)} />);
+    else if (data.albums?.length) items = data.albums.slice(0, 20).map((a, i) => <PastelMixCard key={a.id} variant="album" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={a.artist} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />);
     else if (data.playlists?.length) items = data.playlists.slice(0, 20).map((p) => <Card key={p.id} img={p.cover} title={p.title} sub={p.description || p.creator || "Playlist"} onClick={() => navigate(`/playlist/${p.id}`)} />);
     else if (data.artists?.length) items = data.artists.slice(0, 20).map((a) => <Card key={a.id} round img={a.picture} title={a.name} sub="Artist" onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />);
   }

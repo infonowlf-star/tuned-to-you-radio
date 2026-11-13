@@ -90,8 +90,6 @@ export function HomeSectionRow({ section, onPlay }: Props) {
         const src = data.videos.slice(0, 20).map((x) => ({ id: `yt-${x.videoId}`, title: x.title, artist: x.artist, album: "", artwork: x.thumbnail, duration: x.duration || 0, youtubeId: x.videoId } as Track));
         return src.map((t) => <SongCard key={t.id} track={t} onClick={() => onPlay(t, src)} />);
       }
-      if (data.songs?.length) return data.songs.slice(0, 20).map((t) => <SongCard key={t.id} track={t} onClick={() => onPlay(t, data.songs!)} />);
-      if (data.albums?.length) return data.albums.slice(0, 20).map((a) => <UAlbumCard key={a.id} album={a} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />);
     }
     if (section.kind === "videos" && data.videos?.length) {
       const vids = data.videos.slice(0, 12);
@@ -132,21 +130,13 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       ));
     }
     if (data.songs?.length) {
-      return data.songs.slice(0, 20).map((t) => (
-        <SongCard key={t.id} track={t} onClick={() => onPlay(t, data.songs!)} />
+      return data.songs.slice(0, 20).map((t, i) => (
+        <PastelMixCard key={t.id} variant="song" index={i} badge="SONG" title={t.title} images={[t.artwork || "/placeholder.svg"]} sub={t.artist} onClick={() => onPlay(t, data.songs!)} />
       ));
     }
     if (data.albums?.length) {
-      // Albums use the same stacked list style as the song rows.
-      const albums = data.albums.slice(0, 16);
-      const columns: typeof albums[] = [];
-      for (let i = 0; i < albums.length; i += 4) columns.push(albums.slice(i, i + 4));
-      return columns.map((col, ci) => (
-        <SongListColumn key={`albcol-${ci}`}>
-          {col.map((a) => (
-            <AlbumListRow key={a.id} album={a} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />
-          ))}
-        </SongListColumn>
+      return data.albums.slice(0, 20).map((a, i) => (
+        <PastelMixCard key={a.id} variant="album" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={a.artist} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />
       ));
     }
     if (data.playlists?.length) {
