@@ -79,7 +79,7 @@ export function SpotifyDesktopHome({ onPlay, sections = [] }: { onPlay: (t: Trac
   return (
     <div className="px-8 pt-6">
       {sections.slice(0, 3).map((sec) => <DesktopFeedRow key={sec.id} section={sec} onPlay={onPlay} />)}
-      <div className="mb-10 grid grid-cols-2 gap-6 xl:grid-cols-3"><RadioSpotlightCard index={1} onPlay={onPlay} /><RadioSpotlightCard index={0} onPlay={onPlay} /><div className="hidden xl:block"><RadioSpotlightCard index={3} onPlay={onPlay} /></div></div>
+      <div className="mb-10 grid grid-cols-3 gap-5"><RadioSpotlightCard index={1} onPlay={onPlay} /><RadioSpotlightCard index={0} onPlay={onPlay} /><RadioSpotlightCard index={3} onPlay={onPlay} /></div>
       <Row title="Popular radio">
         {artists.slice(0, 10).map((a, i) => {
           const others = artists.filter((x) => x.id !== a.id).slice(i % 5, (i % 5) + 2);
