@@ -197,3 +197,43 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 }
 
 @layer utilities { .no-scrollbar{scrollbar-width:none} .no-scrollbar::-webkit-scrollbar{display:none} }
+
+/* Desktop: all text 50% bigger */
+@media (min-width: 1024px) {
+  .text-xs { font-size: 1.125rem !important; }
+  .text-sm { font-size: 1.3125rem !important; }
+  .text-base { font-size: 1.5rem !important; }
+  .text-lg { font-size: 1.6875rem !important; }
+  .text-xl { font-size: 1.875rem !important; }
+  .text-2xl { font-size: 2.25rem !important; }
+  .text-3xl { font-size: 2.8125rem !important; }
+  .text-4xl { font-size: 3.375rem !important; }
+  .text-5xl { font-size: 4.5rem !important; }
+  .text-6xl { font-size: 5.625rem !important; }
+  .text-\[8px\] { font-size: 12px !important; }
+  .text-\[9px\] { font-size: 13.5px !important; }
+  .text-\[9.5px\] { font-size: 14.25px !important; }
+  .text-\[10px\] { font-size: 15px !important; }
+  .text-\[10.5px\] { font-size: 15.75px !important; }
+  .text-\[11px\] { font-size: 16.5px !important; }
+  .text-\[11.5px\] { font-size: 17.25px !important; }
+  .text-\[12px\] { font-size: 18px !important; }
+  .text-\[12.5px\] { font-size: 18.75px !important; }
+  .text-\[13px\] { font-size: 19.5px !important; }
+  .text-\[13.5px\] { font-size: 20.25px !important; }
+  .text-\[14px\] { font-size: 21px !important; }
+  .text-\[15px\] { font-size: 22.5px !important; }
+  .text-\[16px\] { font-size: 24px !important; }
+  .text-\[17px\] { font-size: 25.5px !important; }
+  .text-\[18px\] { font-size: 27px !important; }
+  .text-\[19px\] { font-size: 28.5px !important; }
+  .text-\[20px\] { font-size: 30px !important; }
+  .text-\[22px\] { font-size: 33px !important; }
+  .text-\[24px\] { font-size: 36px !important; }
+  .text-\[26px\] { font-size: 39px !important; }
+  .text-\[28px\] { font-size: 42px !important; }
+  .text-\[30px\] { font-size: 45px !important; }
+  .text-\[34px\] { font-size: 51px !important; }
+  .text-\[48px\] { font-size: 72px !important; }
+  .text-\[64px\] { font-size: 96px !important; }
+}

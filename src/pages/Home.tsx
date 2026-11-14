@@ -14,7 +14,6 @@ import { recordTasteEvent } from "@/services/tasteEvents";
 import { AppLogo } from "@/components/brand/AppLogo";
 import { HomeFilterPills, type HomeFilter } from "@/components/home/HomeFilterPills";
 import { Button } from "@/components/ui/button";
-import { RadioSpotlightCard } from "@/components/home/RadioSpotlightCard";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -184,7 +183,6 @@ export default function Home() {
         {visibleSections.map((section, i) => (
           <div key={section.id} className="space-y-4">
             <HomeSectionRow section={section} onPlay={handlePlay} />
-            {(i + 1) % 3 === 0 && <RadioSpotlightCard index={(i + 1) / 3 - 1} onPlay={handlePlay} />}
           </div>
         ))}
         {visibleSections.length === 0 && (

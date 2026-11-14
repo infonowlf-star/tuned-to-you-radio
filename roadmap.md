@@ -29,4 +29,6 @@
 - [x] Song-matched looping video only (no random), 4:3 desktop video + lyrics preview
 - [x] Artist page collaborations / fans also like / inspired by use shared cards
 - [x] Search: top album match with tracklist, YouTube discoveries, Unreleased/Remixes/YouTube/Deezer filters
+- [x] Removed Genre radio video cards
+- [x] Desktop text 50% bigger
 - [ ] Real podcast/audiobook content rows (filters exist; shows only talk sections)
