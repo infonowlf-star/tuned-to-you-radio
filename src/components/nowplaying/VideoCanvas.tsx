@@ -137,8 +137,9 @@ async function pickVideo(title: string, artist: string): Promise<string> {
       }
     }
   }
-  // Step 3 (last resort): random video from the artist's pool.
-  return pickArtistVideo(artist);
+  // No random artist videos: only this song's own video is ever looped.
+  void pickArtistVideo;
+  return "";
 }
 
 interface Props {

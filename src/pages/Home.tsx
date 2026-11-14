@@ -158,14 +158,14 @@ export default function Home() {
   const filteredSections = sections.filter((s) => {
     if (filter === "all") return true;
     const isTalk = /podcast|episode|show/i.test(`${s.title} ${s.subtitle ?? ""}`) || s.kind === "videos";
-    return filter === "podcasts" ? isTalk : !isTalk;
+    return filter === "music" ? !isTalk : isTalk;
   });
   const visibleSections = filteredSections.slice(0, visibleCount);
 
   return (
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
-      <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-2xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><QuickAccessGrid /></div>
+      <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /></div>
       <div className="hidden lg:block"><SpotifyDesktopHome sections={sections} onPlay={handlePlay} /></div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">

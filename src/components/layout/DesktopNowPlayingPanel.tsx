@@ -2,6 +2,7 @@ import { rightPanelPref } from "@/hooks/useUiPrefs";
 import { useState } from "react";
 import { EyeOff, Eye, ListMusic, Maximize2, X, ChevronRight } from "lucide-react";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
+import { LyricsPreviewCard } from "@/components/nowplaying/LyricsPreviewCard";
 import { AboutArtistCard } from "@/components/nowplaying/AboutArtistCard";
 import { getCachedYouTubeId } from "@/components/player/GlobalAudioPlayer";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +23,7 @@ export function DesktopNowPlayingPanel() {
   return (
     <aside className="custom-scrollbar hidden h-full min-h-0 w-[340px] shrink-0 overflow-y-auto rounded-lg border-0 bg-background-elevated p-4 outline-none xl:block 2xl:w-[380px]">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="truncate text-sm font-bold text-foreground">{currentTrack?.title || "Now playing"}</h2>
+        <h2 className="truncate text-base font-bold text-foreground">{currentTrack?.title || "Now playing"}</h2>
         <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => rightPanelPref.set("closed")} aria-label="Hide side panel">
           <ChevronRight className="h-4 w-4" />
@@ -52,7 +53,7 @@ export function DesktopNowPlayingPanel() {
       ) : currentTrack ? (
         <>
           {/* 16:9 video card — the song's canvas video plays here, artwork shows until it starts */}
-          <div className="relative aspect-[4/3] max-h-[34vh] w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
             <VideoCanvas
               trackId={currentTrack.id}
               artwork={currentTrack.artwork || ""}
@@ -60,11 +61,11 @@ export function DesktopNowPlayingPanel() {
               title={currentTrack.title}
             />
           </div>
-          <div className="mt-3 min-w-0">
-            <p className="truncate text-lg font-bold text-foreground">{currentTrack.title}</p>
-            <p className="truncate text-sm text-muted-foreground">{currentTrack.artist}</p>
-            {currentTrack.album && <p className="mt-0.5 truncate text-xs text-muted-foreground">{currentTrack.album}</p>}
+          <div className="mt-4 min-w-0">
+            <p className="truncate text-2xl font-extrabold tracking-tight text-foreground">{currentTrack.title}</p>
+            <p className="truncate text-base text-muted-foreground">{currentTrack.artist}</p>
           </div>
+          <LyricsPreviewCard title={currentTrack.title} artist={currentTrack.artist} />
           <AboutArtistCard artist={currentTrack.artist} />
 
           <div className="mt-5 pt-1">

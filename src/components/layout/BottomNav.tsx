@@ -1,4 +1,4 @@
-import { Home, Search, Library, User, Clapperboard } from "lucide-react";
+import { Home, Search, Library, User } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { path: "/home", icon: Home, label: "Home" },
   { path: "/search", icon: Search, label: "Search" },
-  { path: "/snippets", icon: Clapperboard, label: "Snippets" },
   { path: "/library", icon: Library, label: "Your Library" },
   { path: "/profile", icon: User, label: "Profile" },
 ];

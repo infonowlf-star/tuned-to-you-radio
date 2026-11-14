@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play, Pause, Heart, Video, Loader2 } from "lucide-react";
+import { Play, Pause, Heart, Video, Loader2, SkipForward, SkipBack } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePlayer } from "@/context/PlayerContext";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +8,7 @@ import { TrackArtwork } from "@/components/media/TrackArtwork";
 import { getLikedSongs, toggleLikedSong } from "@/pages/Library";
 
 export function MiniPlayer() {
-  const { currentTrack, currentVideo, isPlaying, togglePlay, progress, isVideoMode, seek } = usePlayer();
+  const { currentTrack, currentVideo, isPlaying, togglePlay, progress, isVideoMode, seek, next, previous } = usePlayer();
   const navigate = useNavigate();
   const [liked, setLiked] = useState(false);
 
@@ -54,9 +54,15 @@ export function MiniPlayer() {
                 <Heart className={`h-5 w-5 ${liked ? "text-primary" : "text-foreground"}`} fill={liked ? "currentColor" : "none"} />
               </motion.button>
             )}
+            <motion.button whileTap={{ scale: 0.8 }} onClick={previous} aria-label="Previous" className="flex h-9 w-8 items-center justify-center text-foreground">
+              <SkipBack className="h-4 w-4" fill="currentColor" />
+            </motion.button>
             <motion.button whileTap={{ scale: 0.85 }} onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}
               className="flex h-9 w-9 items-center justify-center text-foreground">
               {isResolving ? <Loader2 className="h-5 w-5 animate-spin" /> : isPlaying ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="h-6 w-6" fill="currentColor" />}
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.8 }} onClick={next} aria-label="Next" className="flex h-9 w-8 items-center justify-center text-foreground">
+              <SkipForward className="h-4 w-4" fill="currentColor" />
             </motion.button>
           </div>
           <div className="absolute inset-x-2 bottom-0 h-3 flex items-end" onPointerDown={handleSeek} onClick={(e) => e.stopPropagation()} role="slider" aria-label="Seek"

@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
 
-export type HomeFilter = "all" | "music" | "podcasts";
+export type HomeFilter = "all" | "music" | "podcasts" | "audiobooks";
 
 const FILTERS: { id: HomeFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "music", label: "Music" },
   { id: "podcasts", label: "Podcasts" },
+  { id: "audiobooks", label: "Audiobooks" },
 ];
 
 /** Spotify-style filter chips under the greeting header. */

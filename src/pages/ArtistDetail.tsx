@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { formatExactNumber } from "@/utils/formatExactNumber";
 import { toTitleCase } from "@/utils/toTitleCase";
 import { supabase } from "@/integrations/supabase/client";
+import * as UCard from "@/components/home/cards/UnifiedCards";
 import { genreArtistMap } from "@/constants/genreArtists";
 
 interface Release {
@@ -332,46 +333,37 @@ const ArtistDetail = () => {
           </motion.section>
         )}
 
+        {!!collaborations?.length && (
+          <section className="mt-8">
+            <h2 className="mb-3 text-xl font-bold text-foreground">Artist collaborations</h2>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+              {collaborations.map((t) => (
+                <UCard.SongCard key={t.id} track={t} onClick={() => { setQueue(collaborations); play(t); }} />
+              ))}
+            </div>
+          </section>
+        )}
+
         {suggestedArtists.length > 0 && (
           <section className="mt-8">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-foreground">Fans also like</h2>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Curated</span>
-            </div>
-            <div className="flex gap-3 overflow-x-auto pb-2">
-              {suggestedArtists.map((suggested) => (
-                <button
-                  key={suggested.id}
-                  onClick={() => navigate(`/artist/${encodeURIComponent(suggested.name)}`)}
-                  className="group w-28 shrink-0 rounded-[22px] bg-background/60 p-2 text-left transition hover:bg-background/80"
-                >
-                  <div className="mb-2 overflow-hidden rounded-[16px] bg-muted/30">
-                    <img src={suggested.avatar} alt={suggested.name} className="h-24 w-full object-cover transition duration-200 group-hover:scale-105" />
-                  </div>
-                  <p className="truncate text-sm font-semibold text-foreground">{suggested.name}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Similar</p>
-                </button>
+            <h2 className="mb-3 text-xl font-bold text-foreground">Fans also like</h2>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+              {suggestedArtists.map((a) => (
+                <UCard.ArtistCard key={a.id} artist={{ id: a.id, name: a.name, picture: a.avatar === PLACEHOLDER_ART ? "" : a.avatar }} onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />
               ))}
             </div>
           </section>
         )}
 
         {similarArtists.length > 0 && (
-          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-8">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-foreground">More like this</h2>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Discovery</span>
-            </div>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
-              {similarArtists.map((ra) => (
-                <motion.div key={ra.id} whileTap={{ scale: 0.98 }} onClick={() => navigate(`/artist/${encodeURIComponent(ra.name)}`)} className="w-28 shrink-0 cursor-pointer text-center">
-                  <img src={ra.avatar} alt={ra.name} className="mx-auto h-24 w-24 rounded-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = PLACEHOLDER_ART; }} />
-                  <h3 className="mt-2 truncate text-sm font-semibold text-foreground">{toTitleCase(ra.name)}</h3>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Artist</p>
-                </motion.div>
+          <section className="mt-8">
+            <h2 className="mb-3 text-xl font-bold text-foreground">Inspired by</h2>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+              {similarArtists.map((a) => (
+                <UCard.ArtistCard key={a.id} artist={{ id: a.id, name: a.name, picture: a.avatar === PLACEHOLDER_ART ? "" : a.avatar }} onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />
               ))}
             </div>
-          </motion.section>
+          </section>
         )}
       </div>
 

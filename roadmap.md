@@ -25,3 +25,8 @@
 
 - [x] Remove tempo sync (caused freeze at 13s after crossfade)
 - [x] Stop auto-skipping slow-loading songs
+- [x] Bottom nav 4 tabs (Snippets removed), mini player next/previous
+- [x] Song-matched looping video only (no random), 4:3 desktop video + lyrics preview
+- [x] Artist page collaborations / fans also like / inspired by use shared cards
+- [x] Search: top album match with tracklist, YouTube discoveries, Unreleased/Remixes/YouTube/Deezer filters
+- [ ] Real podcast/audiobook content rows (filters exist; shows only talk sections)

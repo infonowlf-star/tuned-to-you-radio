@@ -31,7 +31,7 @@ function addToSearchHistory(query: string) { if (!query.trim()) return; const h 
 function removeFromSearchHistory(query: string) { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(getSearchHistory().filter(h => h !== query))); }
 function clearSearchHistory() { localStorage.removeItem(SEARCH_HISTORY_KEY); }
 
-type FilterType = 'all' | 'tracks' | 'artists' | 'albums' | 'playlists' | 'mixes';
+type FilterType = 'all' | 'tracks' | 'artists' | 'albums' | 'playlists' | 'mixes' | 'unreleased' | 'remixes' | 'youtube' | 'deezer';
 const filterOptions: { type: FilterType; label: string; icon: React.ReactNode }[] = [
   { type: 'all', label: 'All', icon: null },
   { type: 'tracks', label: 'Songs', icon: <Music className="h-3 w-3" /> },
@@ -39,6 +39,10 @@ const filterOptions: { type: FilterType; label: string; icon: React.ReactNode }[
   { type: 'albums', label: 'Albums', icon: <Disc className="h-3 w-3" /> },
   { type: 'playlists', label: 'Playlists', icon: <Music className="h-3 w-3" /> },
   { type: 'mixes', label: 'Mixes', icon: <Radio className="h-3 w-3" /> },
+  { type: 'unreleased', label: 'Unreleased', icon: null },
+  { type: 'remixes', label: 'Remixes', icon: null },
+  { type: 'youtube', label: 'YouTube', icon: null },
+  { type: 'deezer', label: 'Deezer', icon: null },
 ];
 
 const isSpeechRecognitionSupported = () => 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
@@ -442,12 +446,37 @@ export default function Search() {
 
   const topResult = topItems[0];
 
+  // Album intelligence: an album whose title (or "artist title") matches the
+  // query is highlighted as the top album match above everything else.
+  const qn = normKey(debouncedQuery);
+  const albumMatch = qn.length >= 2 ? dedupedAlbums.find((a) => {
+    const t = albumBaseKey(a.title), ar = normKey(a.artist);
+    return t === qn || `${ar} ${t}` === qn || `${t} ${ar}` === qn;
+  }) : undefined;
+  const { data: albumMatchTracks } = useQuery({
+    queryKey: ['search-album-tracks', albumMatch?.id],
+    enabled: !!albumMatch,
+    staleTime: 30 * 60 * 1000,
+    queryFn: async (): Promise<Track[]> => {
+      const { data } = await supabase.functions.invoke('deezer', { body: { action: 'getAlbumTracks', params: { albumId: String(albumMatch!.id).replace('deezer-', ''), limit: 50 } } });
+      return ((data?.data || []) as any[]).map((t) => ({
+        id: `deezer-${t.id}`, title: t.title, artist: t.artist?.name || albumMatch!.artist,
+        album: albumMatch!.title, artwork: albumMatch!.artwork, duration: t.duration || 0,
+      })) as Track[];
+    },
+  });
+  const ytDiscoveries = ytTracks.filter((t) => /unreleased|leak|snippet|freestyle|remix|live|demo/i.test(t.title)).slice(0, 8);
+
   // One flat result list — no per-type sections, just filtered by the pills.
   // In the "All" tab only a few albums are shown so they never flood the list.
   const visibleItems = topItems.filter((e) => {
     if (activeFilter === 'tracks') return e.type === 'track';
     if (activeFilter === 'artists') return e.type === 'artist';
     if (activeFilter === 'albums') return false;
+    if (activeFilter === 'youtube') return e.type === 'track' && String((e.item as any).id).startsWith('yt-');
+    if (activeFilter === 'deezer') return e.type === 'artist' || (e.type === 'track' && !String((e.item as any).id).startsWith('yt-'));
+    if (activeFilter === 'unreleased') return e.type === 'track' && /unreleased|leak|snippet|demo|freestyle/i.test((e.item as any).title || '');
+    if (activeFilter === 'remixes') return e.type === 'track' && /remix|sped up|slowed|edit|mix\b/i.test((e.item as any).title || '');
     if (activeFilter === 'playlists') return e.type === 'playlist';
     if (activeFilter !== 'all') return false;
     if (e.type === 'artist') return true;
@@ -533,6 +562,50 @@ export default function Search() {
 
           {(loadingUnified || isLoading) && topItems.length === 0 && activeFilter !== 'mixes' && (
             <ResultSkeletons count={10} />
+          )}
+
+          {albumMatch && (activeFilter === 'all' || activeFilter === 'albums') && (
+            <section className="rounded-xl bg-secondary/60 p-4">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Top album match</p>
+              <div className="flex gap-4">
+                <img src={albumMatch.artwork || '/placeholder.svg'} alt="" className="h-28 w-28 shrink-0 rounded-md object-cover shadow-lg lg:h-40 lg:w-40" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold text-muted-foreground">Album • Deezer</p>
+                  <h2 className="mt-1 line-clamp-2 text-2xl font-extrabold text-foreground lg:text-4xl">{albumMatch.title}</h2>
+                  <p className="mt-1 truncate text-sm text-muted-foreground">{albumMatch.artist}{albumMatchTracks?.length ? ` • ${albumMatchTracks.length} songs` : ''}</p>
+                  <div className="mt-3 flex gap-2">
+                    <button disabled={!albumMatchTracks?.length} onClick={() => albumMatchTracks?.[0] && playTrack(albumMatchTracks[0], albumMatchTracks)} className="flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" fill="currentColor" />Play</button>
+                    <button onClick={() => navigate(`/album/${String(albumMatch.id).replace('deezer-', '')}`)} className="h-10 rounded-full bg-background/60 px-5 text-sm font-bold text-foreground">Open album</button>
+                  </div>
+                </div>
+              </div>
+              {!!albumMatchTracks?.length && (
+                <ol className="mt-4 space-y-0.5">
+                  {albumMatchTracks.slice(0, 6).map((t, i) => (
+                    <li key={t.id} onClick={() => playTrack(t, albumMatchTracks)} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
+                      <span className="w-5 text-right text-sm text-muted-foreground">{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-foreground">{t.title}</span>
+                      <span className="text-xs tabular-nums text-muted-foreground">{formatDuration(t.duration)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          )}
+
+          {activeFilter === 'all' && ytDiscoveries.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-lg font-bold text-foreground">YouTube discoveries</h2>
+              <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+                {ytDiscoveries.map((t) => (
+                  <button key={t.id} onClick={() => playTrack(t, ytDiscoveries)} className="w-44 shrink-0 text-left">
+                    <img src={t.artwork} alt="" className="aspect-[4/3] w-full rounded-md object-cover" />
+                    <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold text-foreground">{t.title}</p>
+                    <p className="truncate text-[11px] text-muted-foreground">YouTube • {t.artist}</p>
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
 
           {activeFilter !== 'mixes' && visibleItems.length > 0 && (
