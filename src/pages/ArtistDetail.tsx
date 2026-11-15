@@ -1,3 +1,4 @@
+import { PastelMixCard } from "@/components/home/PastelMixCard";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Play, Shuffle, Heart, MoreHorizontal, Check, Loader2 } from "lucide-react";
@@ -338,7 +339,7 @@ const ArtistDetail = () => {
             <h2 className="mb-3 text-xl font-bold text-foreground">Artist collaborations</h2>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
               {collaborations.map((t) => (
-                <UCard.SongCard key={t.id} track={t} onClick={() => { setQueue(collaborations); play(t); }} />
+                <PastelMixCard key={t.id} variant="song" index={collaborations.indexOf(t)} badge="FEAT" title={t.title} images={[t.artwork || "/placeholder.svg"]} sub={t.artist} onClick={() => { setQueue(collaborations); play(t); }} />
               ))}
             </div>
           </section>

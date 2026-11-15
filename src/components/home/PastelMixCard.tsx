@@ -34,7 +34,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, varia
   }
   const [main, left, right] = [images[0], images[1] || images[0], images[2] || images[0]];
   return (
-    <button onClick={onClick} className="rn-card group w-[calc((100vw-48px)/2.85)] min-w-[105px] max-w-[130px] shrink-0 snap-start text-left sm:w-[140px] sm:max-w-none md:w-[155px] lg:w-[180px] lg:rounded-md lg:p-3 lg:transition-colors lg:hover:bg-muted">
+    <button onClick={onClick} className="rn-card group w-[calc((100vw-44px)/2.2)] min-w-[140px] max-w-[175px] shrink-0 snap-start text-left sm:w-[140px] sm:max-w-none md:w-[155px] lg:w-[180px] lg:rounded-md lg:p-3 lg:transition-colors lg:hover:bg-muted">
       <div className="relative aspect-square w-full overflow-hidden rounded-md shadow-card" style={{ background: PASTELS[index % PASTELS.length] }}>
         <span className="absolute right-2 top-1.5 text-[8px] font-extrabold tracking-widest text-background lg:text-[10px]">{badge}</span>
         {variant === "mix" && (

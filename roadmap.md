@@ -34,3 +34,4 @@
 - [ ] Real podcast/audiobook content rows (filters exist; shows only talk sections)
 - [x] Desktop text -25%, Spotify-like font, red lyrics, 3-mode Now Playing, full screen, library sidebar, top-mix cards
 - [ ] Podcasts home row (episode cards), desktop search Spotify layout, artist top-album highlight, phone artist-collab cards
+- [x] Fix Top Picks/Made For You sizing, collaborations cards, lyrics colours, search album card

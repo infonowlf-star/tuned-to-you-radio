@@ -69,7 +69,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   const items = (() => {
     if (!data) return null;
     // Radio, Top Picks, Featured and Made For You use the pastel 3-photo cards.
-    const pastel = /(radio|top picks|featured|made for you|mix)/i.test(`${section.title} ${data.title || ""}`);
+    const pastel = /(radio|featured|mix)/i.test(`${section.title} ${data.title || ""}`) && !/(top picks|made for you)/i.test(section.title);
     if (pastel && data.songs?.length) {
       const songs = data.songs;
       const groups: Track[][] = [];
@@ -114,9 +114,9 @@ export function HomeSectionRow({ section, onPlay }: Props) {
     // Collaborations, radio and "Inspired by" rows borrow the stacked
     // music-video listing layout instead of square cards.
     const listLike =
-      section.kind === "songlist" ||
-      /:(collabs|radio|inspired)$/.test(section.id) ||
-      /(collaboration|radio|inspired by)/i.test(section.title);
+      (section.kind === "songlist" && !/(made for you|top picks|collaboration)/i.test(section.title)) ||
+      /:(radio|inspired)$/.test(section.id) ||
+      /(radio|inspired by)/i.test(section.title);
     if (listLike && data.songs?.length) {
       const songs = data.songs.slice(0, 16);
       const columns: Track[][] = [];

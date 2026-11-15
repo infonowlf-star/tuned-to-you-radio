@@ -579,7 +579,7 @@ export default function Search() {
                   </div>
                 </div>
               </div>
-              {!!albumMatchTracks?.length && (
+              {false && !!albumMatchTracks?.length && (
                 <ol className="mt-4 space-y-0.5">
                   {albumMatchTracks.slice(0, 6).map((t, i) => (
                     <li key={t.id} onClick={() => playTrack(t, albumMatchTracks)} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">

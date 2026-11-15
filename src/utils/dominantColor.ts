@@ -47,3 +47,9 @@ export function gradientFromRGB(c: { r: number; g: number; b: number }): string 
   const mid = `rgb(${Math.round(c.r * 0.4)}, ${Math.round(c.g * 0.4)}, ${Math.round(c.b * 0.4)})`;
   return `linear-gradient(180deg, ${top} 0%, ${mid} 45%, #0a0a0a 100%)`;
 }
+/** Rich solid Spotify-style lyrics colours; each song gets one, shifting song to song. */
+export const LYRIC_COLORS = ["#b3261e", "#1e50a8", "#1f7a4a", "#c2571a", "#6a2fa0", "#a3195b", "#0f7c86", "#8a6d12"];
+export function lyricsColor(key = ""): string {
+  let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return LYRIC_COLORS[Math.abs(h) % LYRIC_COLORS.length];
+}

@@ -8,7 +8,7 @@ import type { Track } from "@/data/mockData";
  * Responsive card width — roughly 2 cards on phones, 3 on tablets and
  * 4 on desktop, with a small peek so the row reads as scrollable.
  */
-const CARD_W = "w-[calc((100vw-48px)/2.85)] min-w-[105px] max-w-[130px] sm:w-[140px] sm:max-w-none md:w-[155px] lg:w-[150px] xl:w-[165px] 2xl:w-[174px] lg:max-w-[174px]";
+const CARD_W = "w-[calc((100vw-44px)/2.2)] min-w-[140px] max-w-[175px] sm:w-[160px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
 /** Premium Spotify-grade artwork frame: soft graphite base, deep drop shadow. */
 /** Neon fallbacks shown while artwork loads (instead of flat black). */
 const NEON = [

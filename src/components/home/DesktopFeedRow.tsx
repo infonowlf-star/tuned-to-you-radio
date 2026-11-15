@@ -64,7 +64,7 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
   if (data) {
     const vids = (data.videos || []).map((v) => ({ id: `yt-${v.videoId}`, title: v.title, artist: v.artist, album: "", artwork: v.thumbnail, duration: v.duration || 0, youtubeId: v.videoId } as Track));
     const songs = data.songs?.length ? data.songs : vids;
-    const mix = /(radio|top picks|featured|made for you|mix)/i.test(`${section.title} ${data.title || ""}`);
+    const mix = /(radio|featured|mix)/i.test(`${section.title} ${data.title || ""}`) && !/(top picks|made for you)/i.test(section.title);
     if (songs.length && mix) {
       const groups: Track[][] = [];
       for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));

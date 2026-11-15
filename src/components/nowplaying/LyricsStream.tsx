@@ -117,7 +117,7 @@ export function LyricsStream({ title, artist, album, currentTime, className, onS
                 onClick={() => hasSynced && onSeek?.(line.time)}
                 className={cn(
                   "cursor-pointer text-[28px] font-bold leading-[1.25] tracking-tight transition-all duration-500 xl:text-[34px]",
-                  !highlight ? "text-foreground/85" : isActive ? "text-foreground" : isPast ? "text-foreground/30" : "text-foreground/55",
+                  !highlight ? "text-foreground/85" : isActive ? "text-foreground" : isPast ? "text-foreground/70" : "text-background/80",
                 )}
               >
                 {line.text}

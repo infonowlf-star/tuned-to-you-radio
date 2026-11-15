@@ -12,18 +12,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toTitleCase } from "@/utils/toTitleCase";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
-import { getDominantColor, gradientFromRGB } from "@/utils/dominantColor";
+import { lyricsColor } from "@/utils/dominantColor";
 
-function useCoverGradient(artwork?: string): string {
-  const [bg, setBg] = useState("linear-gradient(180deg, #1a1a1a 0%, #050505 100%)");
-  useEffect(() => {
-    if (!artwork) return;
-    let cancelled = false;
-    getDominantColor(artwork).then((rgb) => { if (!cancelled) setBg(gradientFromRGB(rgb)); });
-    return () => { cancelled = true; };
-  }, [artwork]);
-  return bg;
-}
 
 interface LyricLine { time: number; text: string; }
 function parseSyncedLyrics(synced: string): LyricLine[] {
@@ -45,7 +35,7 @@ export default function FullLyrics() {
   const artist = currentTrack?.artist || "";
   const actualDuration = duration || currentTrack?.duration || 0;
   const currentTime = Math.floor(progress * actualDuration);
-  const dynamicBg = useCoverGradient(currentTrack?.artwork);
+  const dynamicBg = lyricsColor(currentTrack?.id || title);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["lyrics", title, artist],

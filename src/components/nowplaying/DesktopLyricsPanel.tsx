@@ -10,6 +10,7 @@ import { usePlayer } from "@/context/PlayerContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toTitleCase } from "@/utils/toTitleCase";
 import { setDesktopLyricsOpen } from "@/hooks/useDesktopLyrics";
+import { lyricsColor } from "@/utils/dominantColor";
 
 interface LyricLine { time: number; text: string }
 
@@ -71,15 +72,10 @@ export function DesktopLyricsPanel() {
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background-elevated"
+      className="relative flex h-full min-h-0 flex-col overflow-hidden"
+      style={{ background: lyricsColor(currentTrack?.id || title) }}
       aria-label="Lyrics"
     >
-      {currentTrack?.artwork && (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-25 blur-3xl"
-          style={{ backgroundImage: `url(${currentTrack.artwork})`, backgroundSize: "cover", backgroundPosition: "center" }}
-        />
-      )}
 
       <header className="relative flex items-center justify-between gap-4 px-8 pt-6 pb-3">
         <div className="min-w-0">
@@ -128,7 +124,7 @@ export function DesktopLyricsPanel() {
                   key={i}
                   ref={isActive ? activeRef : undefined}
                   className={`text-[28px] font-bold leading-[1.25] tracking-tight transition-all duration-500 ${
-                    isActive ? "text-foreground" : isPast ? "text-foreground/25" : "text-foreground/60"
+                    isActive ? "text-foreground" : isPast ? "text-foreground/70" : "text-background/80"
                   }`}
                 >
                   {line.text}

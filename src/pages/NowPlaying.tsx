@@ -20,7 +20,7 @@ import { fetchLyrics } from "@/services/lyricsLookup";
 import { lookupMeta, peekMeta, type DeezerMeta } from "@/services/metadataEnrichment";
 
 import { toTitleCase } from "@/utils/toTitleCase";
-import { getDominantColor, gradientFromRGB } from "@/utils/dominantColor";
+import { getDominantColor, gradientFromRGB, lyricsColor } from "@/utils/dominantColor";
 
 /** Progress ring geometry (viewBox is 100x100). */
 const RING_R = 47;
@@ -174,7 +174,7 @@ export default function NowPlaying() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
           className="pointer-events-none absolute inset-0"
-          style={{ background: bgColor }}
+          style={{ background: typeof window !== "undefined" && window.innerWidth >= 1024 ? lyricsColor(currentTrack.id) : bgColor }}
         />
       </AnimatePresence>
       <VideoCanvas trackId={currentTrack.id} artwork={display.artwork} artist={currentTrack.artist} title={currentTrack.title} enabled={canvasOn} onActiveChange={setVideoActive} />
@@ -201,7 +201,6 @@ export default function NowPlaying() {
             animate={showCanvas ? { x: -140, opacity: 0, scale: 0.9, filter: "blur(6px)" } : { x: 0, opacity: 1, scale: 1, filter: "blur(0px)" }}
             transition={{ type: "spring", stiffness: 70, damping: 20, mass: 1 }}
             className={cn("relative flex w-full max-w-[min(34vw,58vh)] flex-col items-center", showCanvas && "pointer-events-none")}>
-            <div className="pointer-events-none absolute -inset-16 rounded-full bg-primary/20 blur-[90px]" />
             <motion.div
               key={currentTrack.id}
               initial={{ opacity: 0, y: 30, scale: 0.94 }}
@@ -211,10 +210,8 @@ export default function NowPlaying() {
             >
               <img src={display.artwork} alt={display.title} className="h-full w-full object-cover" />
             </motion.div>
-            {/* light beam holding the cover in the air */}
-            <div className="pointer-events-none mt-2 h-24 w-1/2 bg-gradient-to-b from-foreground/25 to-transparent blur-md [clip-path:polygon(20%_0,80%_0,55%_100%,45%_100%)]" />
           </motion.div>
-          <h1 className="mt-8 truncate text-3xl font-bold text-foreground">{toTitleCase(display.title)}</h1>
+          <h1 className="mt-6 truncate text-4xl font-extrabold text-foreground">{toTitleCase(display.title)}</h1>
           <button onClick={() => navigate(`/artist/${encodeURIComponent(display.artist)}`)} className="truncate text-left text-lg text-foreground/60 hover:text-foreground">
             {toTitleCase(display.artist)}
           </button>
