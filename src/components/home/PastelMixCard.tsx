@@ -3,6 +3,20 @@ import { Play } from "lucide-react";
 /** Pastel card colours taken from the Spotify radio reference. */
 export const PASTELS = ["#9fa8ff", "#f48eb8", "#e47ca4", "#fce871", "#8fd3ff", "#9be7b4"];
 
+/** Spotify "top mixes" banner colours: light strip + deeper accent bar. */
+export const BANNERS = [
+  { bg: "#ffc9c9", bar: "#ff6b6b" }, { bg: "#c9f0cf", bar: "#3ecf6a" }, { bg: "#7fb2f0", bar: "#2f6fd6" },
+  { bg: "#d4d4d8", bar: "#8a8a93" }, { bg: "#fce871", bar: "#e0b400" }, { bg: "#f9b8d6", bar: "#e0478f" },
+  { bg: "#d8b4fe", bar: "#8b5cf6" }, { bg: "#fed7aa", bar: "#f97316" }, { bg: "#a5f3fc", bar: "#0e9fb3" },
+  { bg: "#bbf7d0", bar: "#16a34a" }, { bg: "#fecdd3", bar: "#e11d48" }, { bg: "#fef08a", bar: "#ca8a04" },
+];
+/** Stable pseudo-random colour per card so rows look varied but don't flicker. */
+export function bannerIndex(seed: string, index: number) {
+  let h = index * 31;
+  for (let i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) >>> 0;
+  return h % BANNERS.length;
+}
+
 /**
  * Spotify-style pastel card.
  * - mix: three overlapping round photos (radio, mixes, top picks)
@@ -14,15 +28,15 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, varia
   variant?: "mix" | "album" | "song" | "topMix";
 }) {
   if (variant === "topMix") {
-    const BANNERS = ["#ffc9c9", "#c9f0cf", "#7fb2f0", "#d4d4d8", "#fce871", "#f48eb8"];
+    const c = BANNERS[bannerIndex(title, index)];
     return (
       <button onClick={onClick} className="rn-card group w-[calc((100vw-48px)/2.4)] min-w-[130px] max-w-[160px] shrink-0 snap-start text-left sm:w-[160px] sm:max-w-none lg:w-[190px] lg:rounded-md lg:p-3 lg:transition-colors lg:hover:bg-muted">
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-secondary shadow-card">
           <img src={images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
-          <span className="absolute left-2 top-2 h-3 w-3 rounded-full" style={{ background: BANNERS[index % BANNERS.length] }} />
+          <span className="absolute left-2 top-2 h-3 w-3 rounded-full" style={{ background: c.bar }} />
           <span className="absolute bottom-[12%] left-0 right-[8%] flex items-center">
-            <span className="h-7 w-1.5 shrink-0" style={{ background: BANNERS[index % BANNERS.length] }} />
-            <span className="ml-1.5 flex h-7 min-w-0 flex-1 items-center truncate px-1.5 text-[14px] font-bold text-background" style={{ background: BANNERS[index % BANNERS.length] }}>{title}</span>
+            <span className="h-7 w-1.5 shrink-0" style={{ background: c.bar }} />
+            <span className="ml-1.5 flex h-7 min-w-0 flex-1 items-center truncate px-1.5 text-[14px] font-bold text-background" style={{ background: c.bg }}>{title}</span>
           </span>
           <span className="absolute bottom-2 right-2 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-xl transition-all group-hover:translate-y-0 group-hover:opacity-100">
             <Play className="ml-0.5 h-4 w-4" fill="currentColor" />

@@ -64,21 +64,21 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
   if (data) {
     const vids = (data.videos || []).map((v) => ({ id: `yt-${v.videoId}`, title: v.title, artist: v.artist, album: "", artwork: v.thumbnail, duration: v.duration || 0, youtubeId: v.videoId } as Track));
     const songs = data.songs?.length ? data.songs : vids;
-    const mix = /(radio|featured|mix)/i.test(`${section.title} ${data.title || ""}`) && !/(top picks|made for you)/i.test(section.title);
+    const mix = /(radio|featured|mix|inspired|made for you)/i.test(`${section.title} ${data.title || ""}`) && !/top picks/i.test(section.title);
     if (songs.length && mix) {
       const groups: Track[][] = [];
       for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));
-      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : "MIX";
+      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : /inspired/i.test(section.title) ? "INSPIRED" : "MIX";
       items = groups.map((g, i) => {
         const names = [...new Set(g.map((t) => t.artist))];
-        return <PastelMixCard key={g[0].id} index={i} badge={badge} variant={badge === "MIX" ? "topMix" : "mix"} title={badge === "MIX" ? `${names[0] || g[0].title} Mix` : (names[0] || g[0].title)}
+        return <PastelMixCard key={g[0].id} index={i} badge={badge} variant={badge === "FEATURED" ? "mix" : "topMix"} title={badge === "RADIO" ? `${names[0] || g[0].title} Radio` : badge === "INSPIRED" ? `Inspired by ${names[0] || g[0].title}` : badge === "MIX" ? (/made for you/i.test(section.title) ? `Daily Mix ${i + 1}` : `${names[0] || g[0].title} Mix`) : (names[0] || g[0].title)}
           images={g.map((t) => t.artwork || "/placeholder.svg")}
-          sub={badge === "MIX" ? `${names.slice(0, 3).join(", ")} and more` : names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
+          sub={badge !== "FEATURED" ? `${names.slice(0, 3).join(", ")} and more` : names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
           onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />;
       });
     }
     else if (songs.length) items = songs.slice(0, 20).map((t, i) => <PastelMixCard key={t.id} variant="song" index={i} badge="SONG" title={t.title} images={[t.artwork || "/placeholder.svg"]} sub={t.artist} onClick={() => onPlay(t, songs)} />);
-    else if (data.albums?.length) items = data.albums.slice(0, 20).map((a, i) => <PastelMixCard key={a.id} variant="album" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={a.artist} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />);
+    else if (data.albums?.length) items = data.albums.slice(0, 20).map((a, i) => <PastelMixCard key={a.id} variant="topMix" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={a.artist} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} />);
     else if (data.playlists?.length) items = data.playlists.slice(0, 20).map((p) => <Card key={p.id} img={p.cover} title={p.title} sub={p.description || p.creator || "Playlist"} onClick={() => navigate(`/playlist/${p.id}`)} />);
     else if (data.artists?.length) items = data.artists.slice(0, 20).map((a) => <Card key={a.id} round img={a.picture} title={a.name} sub="Artist" onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />);
   }
