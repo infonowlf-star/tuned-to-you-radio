@@ -1,5 +1,6 @@
 import { rightPanelPref } from "@/hooks/useUiPrefs";
 import { useState } from "react";
+import { DesktopLyricsPanel } from "@/components/nowplaying/DesktopLyricsPanel";
 import { EyeOff, Eye, ListMusic, Maximize2, X, ChevronRight } from "lucide-react";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
 import { LyricsPreviewCard } from "@/components/nowplaying/LyricsPreviewCard";
@@ -19,6 +20,8 @@ export function DesktopNowPlayingPanel() {
   const currentIndex = currentTrack ? queue.findIndex((t) => t.id === currentTrack.id) : -1;
   const upNext = currentIndex >= 0 ? queue.slice(currentIndex + 1, currentIndex + 11) : queue.slice(0, 10);
 
+  const [mode, setMode] = useState<"video" | "artwork" | "lyrics">(() => (localStorage.getItem("routenet_np_mode") as any) || "video");
+  const pick = (m: "video" | "artwork" | "lyrics") => { localStorage.setItem("routenet_np_mode", m); setMode(m); };
   if (panelOpen !== "open") return null;
   return (
     <aside className="custom-scrollbar hidden h-full min-h-0 w-[340px] shrink-0 overflow-y-auto rounded-lg border-0 bg-background-elevated p-4 outline-none xl:block 2xl:w-[380px]">
@@ -36,8 +39,15 @@ export function DesktopNowPlayingPanel() {
         </Button>
         </div>
       </div>
+      <div className="mb-3 flex gap-1.5" role="tablist">
+        {(["video", "artwork", "lyrics"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => pick(m)} className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors ${mode === m ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted"}`}>{m}</button>
+        ))}
+      </div>
 
-      {currentTrack && hidden ? (
+      {currentTrack && mode === "lyrics" ? (
+        <div className="h-[calc(100%-5rem)] min-h-80 overflow-hidden rounded-lg bg-[hsl(0_80%_31%)]"><DesktopLyricsPanel /></div>
+      ) : currentTrack && hidden ? (
         <div className="relative h-[calc(100%-2.5rem)] min-h-80 overflow-hidden rounded-lg">
           <VideoCanvas
             trackId={currentTrack.id}
@@ -53,14 +63,20 @@ export function DesktopNowPlayingPanel() {
       ) : currentTrack ? (
         <>
           {/* 16:9 video card — the song's canvas video plays here, artwork shows until it starts */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
-            <VideoCanvas
-              trackId={currentTrack.id}
-              artwork={currentTrack.artwork || ""}
-              artist={currentTrack.artist}
-              title={currentTrack.title}
-            />
-          </div>
+          {mode === "artwork" ? (
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[hsl(0_80%_31%)] p-6 shadow-lg">
+              <img src={currentTrack.artwork || "/placeholder.svg"} alt="" className="h-full w-full rounded-md object-cover shadow-2xl" />
+            </div>
+          ) : (
+            <div className="relative h-[52vh] max-h-[560px] min-h-[300px] w-full overflow-hidden rounded-lg bg-secondary shadow-lg">
+              <VideoCanvas
+                trackId={currentTrack.id}
+                artwork={currentTrack.artwork || ""}
+                artist={currentTrack.artist}
+                title={currentTrack.title}
+              />
+            </div>
+          )}
           <div className="mt-4 min-w-0">
             <p className="truncate text-2xl font-extrabold tracking-tight text-foreground">{currentTrack.title}</p>
             <p className="truncate text-base text-muted-foreground">{currentTrack.artist}</p>

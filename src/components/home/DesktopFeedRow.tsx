@@ -71,9 +71,9 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
       const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : "MIX";
       items = groups.map((g, i) => {
         const names = [...new Set(g.map((t) => t.artist))];
-        return <PastelMixCard key={g[0].id} index={i} badge={badge} title={names[0] || g[0].title}
+        return <PastelMixCard key={g[0].id} index={i} badge={badge} variant={badge === "MIX" ? "topMix" : "mix"} title={badge === "MIX" ? `${names[0] || g[0].title} Mix` : (names[0] || g[0].title)}
           images={g.map((t) => t.artwork || "/placeholder.svg")}
-          sub={names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
+          sub={badge === "MIX" ? `${names.slice(0, 3).join(", ")} and more` : names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
           onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />;
       });
     }

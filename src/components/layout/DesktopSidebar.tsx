@@ -4,7 +4,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AppLogo } from "@/components/brand/AppLogo";
 import { Button } from "@/components/ui/button";
 import { getUserPlaylists, type PlaylistRow } from "@/services/playlistService";
-import { getLikedSongs, getLikedAlbums } from "@/pages/Library";
+import { getLikedSongs, getLikedAlbums, getLikedArtists } from "@/pages/Library";
 import { getPlaylistTracks } from "@/services/playlistService";
 import type { Track } from "@/data/mockData";
 import { cn } from "@/lib/utils";
@@ -21,9 +21,11 @@ export function DesktopSidebar() {
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([]);
   const [liked, setLiked] = useState<Track[]>([]);
   const [albums, setAlbums] = useState(getLikedAlbums());
+  const [artists, setArtists] = useState(getLikedArtists());
+  const [tab, setTab] = useState<"Playlists" | "Artists" | "Albums" | null>(null);
 
   useEffect(() => {
-    const syncLiked = () => { setLiked(getLikedSongs()); setAlbums(getLikedAlbums()); };
+    const syncLiked = () => { setLiked(getLikedSongs()); setAlbums(getLikedAlbums()); setArtists(getLikedArtists()); };
     // Playlists without a cover use their first song's artwork.
     const syncPlaylists = () => getUserPlaylists().then(async (rows) => {
       const withCovers = await Promise.all(rows.map(async (p) => {
@@ -71,8 +73,8 @@ export function DesktopSidebar() {
           </div>
         )}
         {(playlists.length > 0 || liked.length > 0 || albums.length > 0) && <div className="mb-3 flex flex-wrap gap-2 px-2">
-          {[{ l: "Playlists", p: "/library" }, { l: "Podcasts & Shows", p: "/podcasts" }, { l: "Albums", p: "/library" }, { l: "Artists", p: "/library" }].map((c, i) => (
-            <button key={c.l} onClick={() => navigate(c.p)} className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors", i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted")}>{c.l}</button>
+           {(["Playlists", "Artists", "Albums"] as const).map((l) => (
+            <button key={l} onClick={() => setTab(tab === l ? null : l)} className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors", tab === l ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-muted")}>{l}</button>
           ))}
         </div>}
         <div className="mb-2 flex items-center justify-between px-2 text-muted-foreground">
@@ -90,7 +92,17 @@ export function DesktopSidebar() {
         </button>
 
 
-        {playlists.length > 0 && (
+        {(tab === null || tab === "Artists") && artists.length > 0 && (
+          <div className="mt-2">
+            {artists.map((a) => (
+              <button key={a.name} onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent/60">
+                <img src={a.avatar || "/placeholder.svg"} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                <span className="min-w-0"><span className="block truncate text-[15px] font-semibold text-sidebar-foreground">{a.name}</span><span className="block text-[13px] text-muted-foreground">Artist</span></span>
+              </button>
+            ))}
+          </div>
+        )}
+        {(tab === null || tab === "Playlists") && playlists.length > 0 && (
           <div className="mt-4">
             <span className="mb-1 block px-2 text-[11px] font-bold uppercase text-muted-foreground">Playlists</span>
             {playlists.map((p) => (
@@ -112,7 +124,7 @@ export function DesktopSidebar() {
           </div>
         )}
 
-        {albums.length > 0 && (
+        {(tab === null || tab === "Albums") && albums.length > 0 && (
           <div className="mt-4">
             <span className="mb-1 block px-2 text-[11px] font-bold uppercase text-muted-foreground">Albums</span>
             {albums.map((a) => (

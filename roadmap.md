@@ -32,3 +32,5 @@
 - [x] Removed Genre radio video cards
 - [x] Desktop text 50% bigger
 - [ ] Real podcast/audiobook content rows (filters exist; shows only talk sections)
+- [x] Desktop text -25%, Spotify-like font, red lyrics, 3-mode Now Playing, full screen, library sidebar, top-mix cards
+- [ ] Podcasts home row (episode cards), desktop search Spotify layout, artist top-album highlight, phone artist-collab cards
