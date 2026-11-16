@@ -115,6 +115,20 @@ function albumFameScore(album: any, famousArtists: Map<string, number>): number 
   return score;
 }
 
+/** Strip YouTube noise and split out featured artists. */
+export function cleanSong(title: string, artist: string): { title: string; artist: string; feat: string } {
+  let t = (title || "").replace(/[\(\[][^\)\]]*(official|lyric|lyrics|audio|video|visuali[sz]er|hd|4k|mv|m\/v)[^\)\]]*[\)\]]/gi, "");
+  let ar = (artist || "").replace(/\s*-\s*topic$/i, "").replace(/vevo$/i, "").trim();
+  let feat = "";
+  const fm = /[\(\[]?\s*(?:feat\.?|ft\.?|featuring)\s+([^\)\]]+)[\)\]]?/i.exec(t);
+  if (fm) { feat = fm[1].trim(); t = t.replace(fm[0], ""); }
+  const dash = t.split(/\s+[-–—]\s+/);
+  if (dash.length >= 2 && ar && dash[0].toLowerCase().includes(ar.toLowerCase().slice(0, 4))) t = dash.slice(1).join(" - ");
+  const am = /\s*(?:feat\.?|ft\.?|featuring|,|&)\s+(.+)$/i.exec(ar);
+  if (am && /feat|ft/i.test(am[0])) { feat = feat || am[1]; ar = ar.slice(0, am.index); }
+  return { title: t.replace(/\s{2,}/g, " ").replace(/\|.*$/, "").trim() || title, artist: ar || artist, feat };
+}
+
 function formatDuration(seconds?: number) {
   if (!seconds || seconds <= 0) return "";
   const m = Math.floor(seconds / 60);
@@ -455,7 +469,7 @@ export default function Search() {
   }) : undefined;
   const { data: albumMatchTracks } = useQuery({
     queryKey: ['search-album-tracks', albumMatch?.id],
-    enabled: !!albumMatch,
+    enabled: false,
     staleTime: 30 * 60 * 1000,
     queryFn: async (): Promise<Track[]> => {
       const { data } = await supabase.functions.invoke('deezer', { body: { action: 'getAlbumTracks', params: { albumId: String(albumMatch!.id).replace('deezer-', ''), limit: 50 } } });
@@ -564,50 +578,6 @@ export default function Search() {
             <ResultSkeletons count={10} />
           )}
 
-          {albumMatch && (activeFilter === 'all' || activeFilter === 'albums') && (
-            <section className="rounded-xl bg-secondary/60 p-4">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Top album match</p>
-              <div className="flex gap-4">
-                <img src={albumMatch.artwork || '/placeholder.svg'} alt="" className="h-28 w-28 shrink-0 rounded-md object-cover shadow-lg lg:h-40 lg:w-40" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold text-muted-foreground">Album • Deezer</p>
-                  <h2 className="mt-1 line-clamp-2 text-2xl font-extrabold text-foreground lg:text-4xl">{albumMatch.title}</h2>
-                  <p className="mt-1 truncate text-sm text-muted-foreground">{albumMatch.artist}{albumMatchTracks?.length ? ` • ${albumMatchTracks.length} songs` : ''}</p>
-                  <div className="mt-3 flex gap-2">
-                    <button disabled={!albumMatchTracks?.length} onClick={() => albumMatchTracks?.[0] && playTrack(albumMatchTracks[0], albumMatchTracks)} className="flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" fill="currentColor" />Play</button>
-                    <button onClick={() => navigate(`/album/${String(albumMatch.id).replace('deezer-', '')}`)} className="h-10 rounded-full bg-background/60 px-5 text-sm font-bold text-foreground">Open album</button>
-                  </div>
-                </div>
-              </div>
-              {false && !!albumMatchTracks?.length && (
-                <ol className="mt-4 space-y-0.5">
-                  {albumMatchTracks.slice(0, 6).map((t, i) => (
-                    <li key={t.id} onClick={() => playTrack(t, albumMatchTracks)} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
-                      <span className="w-5 text-right text-sm text-muted-foreground">{i + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-sm text-foreground">{t.title}</span>
-                      <span className="text-xs tabular-nums text-muted-foreground">{formatDuration(t.duration)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-          )}
-
-          {activeFilter === 'all' && ytDiscoveries.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-lg font-bold text-foreground">YouTube discoveries</h2>
-              <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
-                {ytDiscoveries.map((t) => (
-                  <button key={t.id} onClick={() => playTrack(t, ytDiscoveries)} className="w-44 shrink-0 text-left">
-                    <img src={t.artwork} alt="" className="aspect-[4/3] w-full rounded-md object-cover" />
-                    <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold text-foreground">{t.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">YouTube • {t.artist}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
           {activeFilter !== 'mixes' && visibleItems.length > 0 && (
             <section className="-mx-2">
               {/* Query suggestions — Spotify style magnifier rows */}
@@ -622,6 +592,7 @@ export default function Search() {
                 {visibleItems.map((entry, i) => {
                   if (entry.type === 'track') {
                     const t = entry.item as Track;
+                    const c = cleanSong(t.title, t.artist);
                     return (
                       <motion.div key={`tr-${t.id}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3) }}
                         className="group flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-white/5"
@@ -640,14 +611,15 @@ export default function Search() {
                           </div>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-normal leading-tight text-foreground">{t.title}</p>
+                          <p className="truncate text-[16px] font-normal leading-tight text-foreground">{c.title}</p>
                           <div className="mt-1 flex items-center gap-1.5">
                             {(t as any).explicit && (
                               <span className="rounded-[2px] bg-muted-foreground/70 px-[3px] text-[9px] font-bold leading-[13px] text-background">E</span>
                             )}
                             <p className="truncate text-[13px] text-muted-foreground">
-                              Song • {t.artist}
+                              Song • {c.artist}
                             </p>
+                            {c.feat && <span className="shrink-0 truncate rounded-sm bg-secondary px-1.5 text-[11px] leading-[16px] text-foreground/80 max-w-[45%]">feat. {c.feat}</span>}
                           </div>
                         </div>
                         <SongActionsMenu
@@ -691,7 +663,7 @@ export default function Search() {
                         }}>
                         <img src={al.artwork} alt="" loading="lazy" className="h-[52px] w-[52px] shrink-0 rounded-[3px] bg-muted/30 object-cover" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-normal leading-tight text-foreground">{al.title}</p>
+                          <p className="flex items-center gap-1.5 truncate text-[16px] font-normal leading-tight text-foreground"><span className="truncate">{al.title}</span><span className="shrink-0 rounded-sm bg-primary px-1 text-[9px] font-bold uppercase leading-[14px] tracking-wide text-primary-foreground">Album</span></p>
                           <p className="mt-1 truncate text-[13px] text-muted-foreground">Album • {al.artist}</p>
                         </div>
                       </motion.div>

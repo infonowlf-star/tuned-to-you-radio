@@ -14,6 +14,7 @@ import { artworkShapePref, applyArtworkShape } from "@/hooks/useUiPrefs";
 import { cn } from "@/lib/utils";
 import { SyncedVideoPanel } from "@/components/nowplaying/SyncedVideoPanel";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
+import { NowPlayingExtras } from "@/components/nowplaying/NowPlayingExtras";
 import { LyricsStream, parseSyncedLyrics } from "@/components/nowplaying/LyricsStream";
 import { useQuery } from "@tanstack/react-query";
 import { fetchLyrics } from "@/services/lyricsLookup";
@@ -52,6 +53,7 @@ export default function NowPlaying() {
   const toggleCanvas = (on: boolean) => { localStorage.setItem("routenet_canvas_on", on ? "1" : "0"); setCanvasOn(on); };
   const showCanvas = canvasOn && videoActive;
   const [volume, setVolume] = useState(() => getGlobalVolume());
+  const [lyricsOnly, setLyricsOnly] = useState(false);
   const artShape = artworkShapePref.use();
   const toggleArtShape = () => { const v = artShape === "round" ? "square" : "round"; artworkShapePref.set(v); applyArtworkShape(v); };
   /** Deezer metadata for the current song (title / artist / album / hi-res art). */
@@ -165,7 +167,7 @@ export default function NowPlaying() {
   }
 
   return (
-    <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-20 flex h-[100dvh] flex-col overflow-hidden overscroll-none bg-background text-foreground">
+    <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-20 flex h-[100dvh] flex-col overflow-y-auto overscroll-none bg-background text-foreground lg:overflow-hidden">
       <AnimatePresence mode="wait">
         <motion.div
           key={bgColor}
@@ -173,8 +175,8 @@ export default function NowPlaying() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
-          className="pointer-events-none absolute inset-0"
-          style={{ background: typeof window !== "undefined" && window.innerWidth >= 1024 ? lyricsColor(currentTrack.id) : bgColor }}
+          className="pointer-events-none fixed inset-0"
+          style={{ background: lyricsColor(currentTrack.id) }}
         />
       </AnimatePresence>
       <VideoCanvas trackId={currentTrack.id} artwork={display.artwork} artist={currentTrack.artist} title={currentTrack.title} enabled={canvasOn} onActiveChange={setVideoActive} />
@@ -187,15 +189,19 @@ export default function NowPlaying() {
       {/* Desktop: Artwork / Video switch */}
       <div className="absolute left-1/2 top-6 z-20 hidden -translate-x-1/2 rounded-full bg-background/40 p-1 backdrop-blur-md lg:flex">
         {([["Artwork", false], ["Video", true]] as const).map(([label, on]) => (
-          <button key={label} onClick={() => toggleCanvas(on)} aria-pressed={canvasOn === on}
-            className={cn("rounded-full px-4 py-1.5 text-xs font-bold transition-colors", canvasOn === on ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
+          <button key={label} onClick={() => { setLyricsOnly(false); toggleCanvas(on); }} aria-pressed={!lyricsOnly && canvasOn === on}
+            className={cn("rounded-full px-4 py-1.5 text-xs font-bold transition-colors", !lyricsOnly && canvasOn === on ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
             {label}
           </button>
         ))}
+        <button onClick={() => setLyricsOnly(true)} aria-pressed={lyricsOnly}
+          className={cn("rounded-full px-4 py-1.5 text-xs font-bold transition-colors", lyricsOnly ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
+          Lyrics
+        </button>
       </div>
 
       {/* Desktop: bent artwork left, rolling lyrics right */}
-      <div className="relative z-10 hidden min-h-0 flex-1 grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-12 px-14 pb-28 pt-10 lg:grid">
+      <div className={cn("relative z-10 hidden min-h-0 flex-1 gap-12 px-14 pb-28 pt-10 lg:grid", lyricsOnly ? "grid-cols-1 [&>*:first-child]:hidden mx-auto w-full max-w-4xl pt-20" : "grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")}>
         <div className="flex min-h-0 flex-col justify-center [perspective:1200px]">
           <motion.div
             animate={showCanvas ? { x: -140, opacity: 0, scale: 0.9, filter: "blur(6px)" } : { x: 0, opacity: 1, scale: 1, filter: "blur(0px)" }}
@@ -226,12 +232,7 @@ export default function NowPlaying() {
       </div>
 
       {/* Phone: frosted player — artwork card, info row, pills, controls, bottom toolbar */}
-      {!showCanvas && (
-        <div className="pointer-events-none absolute inset-0 lg:hidden">
-          <img src={display.artwork} alt="" className="h-full w-full scale-125 object-cover opacity-50 blur-3xl" />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-      )}
+
       <header className="relative z-10 flex shrink-0 items-center justify-between px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
         <button onClick={goBack} aria-label="Back" className="relative z-[60] min-w-0 text-left">
           <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground/70">
@@ -250,7 +251,7 @@ export default function NowPlaying() {
         </div>
       </header>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col px-6 pb-4 lg:hidden">
+      <div className="relative z-10 flex min-h-[calc(100dvh-9rem)] shrink-0 flex-col px-6 pb-4 lg:hidden">
         <div className="flex min-h-0 flex-1 items-center justify-center pb-2 pt-1">
           {!showCanvas ? (
             <motion.div
@@ -349,6 +350,8 @@ export default function NowPlaying() {
           {downloadStatus !== "done" && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>}
         </button>
       </section>
+
+      <NowPlayingExtras currentTime={currentTime} />
 
       <AnimatePresence>
         {showMore && (

@@ -15,6 +15,8 @@ import { AppLogo } from "@/components/brand/AppLogo";
 import { HomeFilterPills, type HomeFilter } from "@/components/home/HomeFilterPills";
 import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
+import { AlbumHighlight } from "@/components/home/AlbumHighlight";
+import { PodcastRow } from "@/components/home/PodcastRow";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -164,7 +166,7 @@ export default function Home() {
   return (
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
-      <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /></div>
+      <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /><PodcastRow /></div>
       <div className="hidden lg:block"><SpotifyDesktopHome sections={sections} onPlay={handlePlay} /></div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">
@@ -177,9 +179,9 @@ export default function Home() {
 
       <main className="relative space-y-4 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
         <h1 className="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">{greeting()}</h1>
-        <HomeFilterPills value={filter} onChange={setFilter} />
-        
         <QuickAccessGrid />
+        <AlbumHighlight />
+        <PodcastRow />
         {visibleSections.map((section, i) => (
           <div key={section.id} className="space-y-4">
             <HomeSectionRow section={section} onPlay={handlePlay} />

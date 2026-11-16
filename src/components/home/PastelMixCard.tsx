@@ -17,14 +17,22 @@ export function bannerIndex(seed: string, index: number) {
   return h % BANNERS.length;
 }
 
+/** Stable random card layout so cards in one row don't all look the same. */
+export function pickVariant(seed: string, index: number): "topMix" | "mix" | "album" {
+  const v = ["topMix", "mix", "album"] as const;
+  return v[(bannerIndex(seed, index) + index) % 3];
+}
+
 /**
  * Spotify-style pastel card.
  * - mix: three overlapping round photos (radio, mixes, top picks)
  * - album: album artwork centred on the pastel square
  * - song: one round artist photo centred, song name on the card
  */
-export function PastelMixCard({ index, badge, title, images, sub, onClick, variant = "mix" }: {
+export function PastelMixCard({ index, badge, title, images, sub, onClick, onPlay, variant = "mix" }: {
   index: number; badge: string; title: string; images: string[]; sub: string; onClick: () => void;
+  /** Play button: starts playback without opening the page. */
+  onPlay?: () => void;
   variant?: "mix" | "album" | "song" | "topMix";
 }) {
   if (variant === "topMix") {
@@ -38,7 +46,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, varia
             <span className="h-7 w-1.5 shrink-0" style={{ background: c.bar }} />
             <span className="ml-1.5 flex h-7 min-w-0 flex-1 items-center truncate px-1.5 text-[14px] font-bold text-background" style={{ background: c.bg }}>{title}</span>
           </span>
-          <span className="absolute bottom-2 right-2 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-xl transition-all group-hover:translate-y-0 group-hover:opacity-100">
+          <span role="button" tabIndex={0} aria-label={`Play ${title}`} onClick={(e) => { e.stopPropagation(); (onPlay ?? onClick)(); }} className={`absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-all ${onPlay ? "opacity-100 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`}>
             <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
           </span>
         </div>
@@ -49,7 +57,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, varia
   const [main, left, right] = [images[0], images[1] || images[0], images[2] || images[0]];
   return (
     <button onClick={onClick} className="rn-card group w-[calc((100vw-44px)/2.2)] min-w-[140px] max-w-[175px] shrink-0 snap-start text-left sm:w-[140px] sm:max-w-none md:w-[155px] lg:w-[180px] lg:rounded-md lg:p-3 lg:transition-colors lg:hover:bg-muted">
-      <div className="relative aspect-square w-full overflow-hidden rounded-md shadow-card" style={{ background: PASTELS[index % PASTELS.length] }}>
+      <div className="relative aspect-square w-full overflow-hidden rounded-md shadow-card" style={{ background: BANNERS[bannerIndex(title, index)].bg }}>
         <span className="absolute right-2 top-1.5 text-[8px] font-extrabold tracking-widest text-background lg:text-[10px]">{badge}</span>
         {variant === "mix" && (
           <div className="absolute inset-x-0 top-[20%] flex items-center justify-center">
@@ -69,7 +77,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, varia
           </div>
         )}
         <span className="absolute bottom-1.5 left-2 right-2 truncate text-[13px] font-extrabold text-background lg:text-base">{title}</span>
-        <span className="absolute bottom-2 right-2 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-xl transition-all group-hover:translate-y-0 group-hover:opacity-100">
+        <span role="button" tabIndex={0} aria-label={`Play ${title}`} onClick={(e) => { e.stopPropagation(); (onPlay ?? onClick)(); }} className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-all ${onPlay ? "opacity-100 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`}>
           <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
         </span>
       </div>

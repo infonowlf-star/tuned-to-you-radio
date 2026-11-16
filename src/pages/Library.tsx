@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Search, Plus, Music2, Loader2, WifiOff, ArrowDownUp, LayoutGrid, Heart } from "lucide-react";
+import { Search, Plus, Music2, Loader2, WifiOff, ArrowDownUp, LayoutGrid, List, Heart, Pin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getUserPlaylists } from "@/services/playlistService";
@@ -64,6 +64,8 @@ export default function Library() {
   const [offlineSongs, setOfflineSongs] = useState<OfflineSong[]>([]);
   const [downloadedGroups, setDownloadedGroups] = useState<Array<{ key: string; name: string; type: string; artwork: string; count: number }>>([]);
   const [activeFilter, setActiveFilter] = useState<FilterType>("All");
+  const [viewMode, setViewMode] = useState<"list" | "grid">(() => (localStorage.getItem("routenet_library_view") === "grid" ? "grid" : "list"));
+  const toggleView = () => setViewMode((v) => { const n = v === "list" ? "grid" : "list"; localStorage.setItem("routenet_library_view", n); return n; });
 
   useEffect(() => {
     const handler = () => setRefresh(n => n + 1);
@@ -215,7 +217,9 @@ export default function Library() {
         <button className="flex items-center gap-2 text-[13px] font-medium text-foreground">
           <ArrowDownUp className="h-4 w-4" /> Recently played
         </button>
-        <LayoutGrid className="h-[18px] w-[18px] text-foreground" />
+        <button onClick={toggleView} aria-label={viewMode === "list" ? "Show as grid" : "Show as list"}>
+          {viewMode === "list" ? <LayoutGrid className="h-[18px] w-[18px] text-foreground" /> : <List className="h-[18px] w-[18px] text-foreground" />}
+        </button>
       </div>
 
 
@@ -223,6 +227,27 @@ export default function Library() {
       <div className="px-2">
         {loadingPlaylists ? (
           <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        ) : allItems.length > 0 && viewMode === "grid" ? (
+          <div className="grid grid-cols-3 gap-x-3 gap-y-4 px-2 pt-2">
+            {allItems.map((item, i) => (
+              <button key={item.id + i} onClick={item.onClick} className="min-w-0 text-left active:opacity-70">
+                {item.type === "liked" ? (
+                  <div className="flex aspect-square w-full items-center justify-center rounded-[4px] bg-gradient-to-br from-indigo-700 via-violet-500 to-sky-200">
+                    <Heart className="h-1/3 w-1/3 text-foreground" fill="currentColor" />
+                  </div>
+                ) : item.artwork ? (
+                  <img src={item.artwork} alt="" loading="lazy" className={`aspect-square w-full object-cover ${item.type === "artist" ? "rounded-full" : "rounded-[4px]"}`} />
+                ) : (
+                  <div className={`flex aspect-square w-full items-center justify-center bg-muted/20 ${item.type === "artist" ? "rounded-full" : "rounded-[4px]"}`}><Music2 className="h-6 w-6 text-muted-foreground" /></div>
+                )}
+                <p className="mt-1.5 truncate text-[13px] font-medium text-foreground">{item.title}</p>
+                <p className="flex items-center gap-1 truncate text-[11.5px] text-muted-foreground">
+                  {item.type === "liked" && <Pin className="h-3 w-3 shrink-0 rotate-45 text-primary" fill="currentColor" />}
+                  <span className="truncate">{item.type === "album" && !item.subtitle.startsWith("Album") ? `Album • ${item.subtitle}` : item.subtitle}</span>
+                </p>
+              </button>
+            ))}
+          </div>
         ) : allItems.length > 0 ? (
           <div className="space-y-0.5">
             {allItems.map((item, i) => (
