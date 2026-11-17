@@ -46,7 +46,7 @@ export function DesktopNowPlayingPanel() {
       </div>
 
       {currentTrack && mode === "lyrics" ? (
-        <div className="h-[calc(100%-5rem)] min-h-80 overflow-hidden rounded-lg bg-[hsl(0_80%_31%)]"><DesktopLyricsPanel /></div>
+        <div className="h-[calc(100%-5rem)] min-h-80 overflow-hidden rounded-lg"><DesktopLyricsPanel /></div>
       ) : currentTrack && hidden ? (
         <div className="relative h-[calc(100%-2.5rem)] min-h-80 overflow-hidden rounded-lg">
           <VideoCanvas

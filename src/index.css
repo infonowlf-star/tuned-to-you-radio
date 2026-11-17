@@ -237,3 +237,9 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   .text-\[48px\] { font-size: 54.0px !important; }
   .text-\[64px\] { font-size: 72.0px !important; }
 }
+
+/* Native-app feel: no selection, tap flashes, bounce or image dragging. */
+html, body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+body, button, a, .rn-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-select: text; }
+img { -webkit-user-drag: none; }

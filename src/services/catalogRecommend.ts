@@ -78,7 +78,7 @@ function toCandidate(
       album?.cover_big || album?.cover_medium || t?.album?.cover_big || t?.album?.cover_medium || t?.album?.cover || "/placeholder.svg",
     duration: Number(t?.duration) || 0,
     deezerId: Number(t?.id) || undefined,
-    role: fresh ? (role === "trending" ? "trending" : "recent") : role,
+    role,
     year: yearOf(release),
     freshness: fresh ? "current" : "catalog",
     rank: Number(t?.rank) || 0,
@@ -134,6 +134,13 @@ export async function getRecommendations(
   ]);
 
   const relatedArtists = rows(related).slice(0, 10);
+  // Genre lock: trending only from the seed's own genre chart.
+  let genreId = 0;
+  if (seedTrack?.album?.id) {
+    const al = await dz("getAlbum", { albumId: seedTrack.album.id }, 5000);
+    genreId = Number(al?.genre_id) || 0;
+  }
+  const genreChart = genreId > 0 ? await dz("getGenreTracks", { genreId, limit: 40 }, 6000) : null;
   console.log("[rec] wave2", { radio: rows(radio).length, artistRadio: rows(artistRadio).length, related: relatedArtists.length, seedAlbums: rows(seedAlbums).length });
 
   /* ---------- wave 3: per-artist albums + top tracks ---------- */
@@ -149,10 +156,11 @@ export async function getRecommendations(
 
   // Every album released in the last 9 months, from the seed artist, related
   // artists and the editorial new-release feed.
+  const topAlbums = (list: any[], n: number) =>
+    list.filter((a) => a?.record_type !== "single").sort((a, b) => (Number(b?.fans) || 0) - (Number(a?.fans) || 0)).slice(0, n);
   const newAlbums: any[] = [
-    ...freshAlbums(rows(seedAlbums), 3),
-    ...perArtist.flatMap((p) => freshAlbums(p.albums, 2)),
-    ...freshAlbums(rows(editorial), 10),
+    ...topAlbums(rows(seedAlbums), 4),
+    ...perArtist.flatMap((p) => topAlbums(p.albums, 2)),
   ].slice(0, 22);
 
   console.log("[rec] newAlbums", newAlbums.length);
@@ -167,15 +175,14 @@ export async function getRecommendations(
     const picks = tracks
       .slice()
       .sort((a: any, b: any) => (Number(b?.rank) || 0) - (Number(a?.rank) || 0))
-      .slice(0, 3);
+      .slice(1, 5); // skip the lead single, keep the fan-favourite album cuts
     for (const t of picks) {
-      push(
-        toCandidate(t, "recent", {
-          album,
-          releaseDate: album?.release_date,
-          reason: `New release — ${album?.title ?? ""}`.trim(),
-        }),
-      );
+      const c = toCandidate(t, "fanfav", {
+        album,
+        releaseDate: album?.release_date,
+        reason: `Album banger — ${album?.title ?? ""}`.trim(),
+      });
+      push(c);
     }
   }
 
@@ -184,12 +191,12 @@ export async function getRecommendations(
     push(toCandidate(t, "related", { reason: "Close to the song you picked" }));
 
   // Current charts.
-  for (const t of rows(globalChart)) push(toCandidate(t, "trending", { reason: "Charting right now" }));
+  for (const t of rows(genreChart)) push(toCandidate(t, "trending", { reason: "Charting in this genre" }));
 
   // Related-artist favourites and deeper cuts.
   perArtist.forEach((p, i) => {
     p.top.forEach((t: any, j: number) =>
-      push(toCandidate(t, j === 0 ? "fanfav" : i % 2 ? "hidden" : "classic", { reason: `Because you're hearing ${p.artist?.name ?? ""}`.trim() })),
+      push(toCandidate(t, j <= 1 ? "classic" : "related", { reason: `Because you're hearing ${p.artist?.name ?? ""}`.trim() })),
     );
   });
 
@@ -216,10 +223,10 @@ export async function getRecommendations(
   }
 
   // Sort so the strongest material leads; the queue builder reorders anyway.
-  pool.sort((a, b) => {
-    if (a.freshness !== b.freshness) return a.freshness === "current" ? -1 : 1;
-    return b.rank - a.rank;
-  });
+  // Quality floor: drop non-famous songs (keep the floor when the pool is thin).
+  const famous = pool.filter((c) => c.rank >= 450_000);
+  if (famous.length >= 40) pool = famous;
+  pool.sort((a, b) => b.rank - a.rank);
 
   return pool.slice(0, Math.max(140, count * 3));
 }

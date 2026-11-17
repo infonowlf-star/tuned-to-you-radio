@@ -79,7 +79,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       return groups.map((g, i) => {
         const names = [...new Set(g.map((t) => t.artist))];
         return (
-          <PastelMixCard key={g[0].id} index={i} badge={badge} variant={badge === "FEATURED" ? "mix" : pickVariant(section.title, i)} title={badge === "RADIO" ? `${names[0] || g[0].title} Radio` : badge === "INSPIRED" ? `Inspired by ${names[0] || g[0].title}` : badge === "MIX" ? (/made for you/i.test(section.title) ? `Daily Mix ${i + 1}` : `${names[0] || g[0].title} Mix`) : (names[0] || g[0].title)}
+          <PastelMixCard key={g[0].id} index={i} badge={badge} variant="mix" title={badge === "RADIO" ? `${names[0] || g[0].title} Radio` : badge === "INSPIRED" ? `Inspired by ${names[0] || g[0].title}` : badge === "MIX" ? (/made for you/i.test(section.title) ? `Daily Mix ${i + 1}` : `${names[0] || g[0].title} Mix`) : (names[0] || g[0].title)}
             images={g.map((t) => t.artwork || "/placeholder.svg")}
             sub={badge !== "FEATURED" ? `${names.slice(0, 3).join(", ")} and more` : names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
             onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />
@@ -132,12 +132,12 @@ export function HomeSectionRow({ section, onPlay }: Props) {
     }
     if (data.songs?.length) {
       return data.songs.slice(0, 20).map((t, i) => (
-        <PastelMixCard key={t.id} variant="song" index={i} badge="SONG" title={t.title} images={[t.artwork || "/placeholder.svg"]} sub={t.artist} onClick={() => onPlay(t, data.songs!)} />
+        <SongCard key={t.id} track={t} onClick={() => onPlay(t, data.songs!)} />
       ));
     }
     if (data.albums?.length) {
       return data.albums.slice(0, 20).map((a, i) => (
-        <PastelMixCard key={a.id} variant={i % 2 ? "album" : "topMix"} index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={`Album • ${a.artist}`} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} onPlay={async () => { const rows = await getAlbumTracks(String(a.id).replace("deezer-", "")).catch(() => []); const tr = ((rows as any[]) || []).map((r) => ({ ...transformTrack(r), album: a.title, artwork: a.cover || transformTrack(r).artwork })) as Track[]; if (tr.length) onPlay(tr[0], tr); }} />
+        <PastelMixCard key={a.id} variant="topMix" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={`Album • ${a.artist}`} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} onPlay={async () => { const rows = await getAlbumTracks(String(a.id).replace("deezer-", "")).catch(() => []); const tr = ((rows as any[]) || []).map((r) => ({ ...transformTrack(r), album: a.title, artwork: a.cover || transformTrack(r).artwork })) as Track[]; if (tr.length) onPlay(tr[0], tr); }} />
       ));
     }
     if (data.playlists?.length) {

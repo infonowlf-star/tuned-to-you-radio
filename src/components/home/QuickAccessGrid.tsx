@@ -169,8 +169,8 @@ export function QuickAccessGrid() {
 
   return (
     <section className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-2">
-      {items.slice(0, SLOTS).map((it) => (
-        <div key={it.key} className="group relative min-w-0">
+      {items.slice(0, SLOTS).map((it, idx) => (
+        <div key={it.key} className={`group relative min-w-0 ${idx >= 4 ? "hidden lg:block" : ""}`}>
           <Button
             variant="ghost"
             onClick={it.onOpen}

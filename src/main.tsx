@@ -16,6 +16,10 @@ try { const t = JSON.parse(localStorage.getItem("routenet-profile-toggles") || "
 if (root) createRoot(root).render(<AppErrorBoundary><App /></AppErrorBoundary>);
 window.addEventListener("unhandledrejection", (e) => { console.warn("Unhandled:", e.reason); e.preventDefault(); });
 registerAppPwa();
+document.addEventListener("contextmenu", (e) => {
+  const t = e.target as HTMLElement | null;
+  if (t && t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") e.preventDefault();
+});
 
 // One-time purge of legacy cached stream URLs and iframe-only blacklist.
 // User requested a clean slate so the new accurate-search pipeline can

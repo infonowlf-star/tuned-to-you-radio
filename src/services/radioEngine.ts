@@ -36,17 +36,19 @@ export const REFILL_THRESHOLD = 10;
 export const SESSION_TTL_MS = 3 * 60 * 60 * 1000;
 
 /** Target composition of every queue. */
+// related = inner circle & features, fanfav = slept-on album bangers,
+// trending = genre-locked trending, classic = all-time vibe anthems.
 const MIX = {
-  related: 0.24, trending: 0.16, recent: 0.3, fanfav: 0.14, classic: 0.1, hidden: 0.06,
+  related: 0.35, fanfav: 0.35, trending: 0.15, classic: 0.15, recent: 0, hidden: 0,
 } as const;
 type Bucket = keyof typeof MIX;
 /** DJ ordering cycle — the queue is laid out in this rotation. */
 const BUCKET_ORDER: Bucket[] = ["related", "trending", "fanfav", "recent", "classic", "hidden"];
 
 /** Minimum share of the queue released within the last 9 months. */
-const FRESH_TARGET = 0.57;
+const FRESH_TARGET = 0;
 /** Never place more than this many songs of the same freshness lane in a row. */
-const MAX_SAME_LANE_RUN = 2;
+const MAX_SAME_LANE_RUN = 99;
 
 /** A song can only come back after this long. */
 const COOLDOWN_MS = 6 * 60 * 60 * 1000;
@@ -57,8 +59,12 @@ const ARTIST_COOLDOWN_DISTINCT = 12;
 const ARTIST_HISTORY_MAX = 160;
 
 /** Spacing rules inside a single queue. */
-const MIN_ARTIST_GAP = 8;
+const MIN_ARTIST_GAP = 4;
 const MAX_PER_ARTIST = 2;
+/** Seed artist and inner-circle collaborators get more room. */
+const MAX_SEED_ARTIST = 6;
+const MAX_CIRCLE_ARTIST = 4;
+let seedArtistKey = "";
 
 /** How many songs get Deezer artwork before the queue is handed to the player. */
 const EAGER_ENRICH = 12;
@@ -330,6 +336,7 @@ const label = (t: Track) => `${t.title} — ${t.artist}`;
  * Real release dates, real popularity, real artwork.
  */
 async function getCandidates(seed: Track | null, count: number): Promise<Suggestion[]> {
+  seedArtistKey = seed ? artistKey(seed.artist) : "";
   const rows = await getRecommendations(
     seed ? { title: seed.title, artist: seed.artist } : null,
     count,
@@ -404,7 +411,11 @@ function isFresh(c: Scored): boolean {
 }
 
 /** Rough energy proxy so the order alternates instead of flatlining. */
+const MELODIC = /(drake|partynextdoor|don toliver|the weeknd|brent faiyaz|bryson tiller|6lack|sza|tems|tory lanez|giveon|summer walker|rod wave)/i;
+const HYPE = /(travis scott|metro boomin|future|playboi carti|ken carson|yeat|kanye|21 savage|young thug|lil uzi|pop smoke|offset|quavo)/i;
 function energyOf(c: Scored): number {
+  if (MELODIC.test(c.artist)) return 0.35;
+  if (HYPE.test(c.artist)) return 0.85;
   switch (c.bucket) {
     case "trending": return 0.85;
     case "recent": return 0.75;
@@ -456,7 +467,8 @@ function arrange(pool: Scored[], limit: number): Scored[] {
 
   const violates = (c: Scored, relax: number): boolean => {
     const a = artistKey(c.artist);
-    if ((perArtist.get(a) || 0) >= MAX_PER_ARTIST + (relax > 1 ? 1 : 0)) return true;
+    const cap = a === seedArtistKey ? MAX_SEED_ARTIST : c.bucket === "related" ? MAX_CIRCLE_ARTIST : MAX_PER_ARTIST;
+    if ((perArtist.get(a) || 0) >= cap + (relax > 1 ? 1 : 0)) return true;
     const last = lastIndexByArtist.get(a);
     const gap = Math.max(2, MIN_ARTIST_GAP - relax * 3);
     if (last !== undefined && picked.length - last < gap) return true;
@@ -466,11 +478,8 @@ function arrange(pool: Scored[], limit: number): Scored[] {
       // Never stack more than MAX_SAME_LANE_RUN of one freshness lane.
       const fresh = isFresh(c);
       if (lastFresh === fresh && laneRun >= MAX_SAME_LANE_RUN) return true;
-      // Keep the energy moving.
-      if (prev && Math.abs(energyOf(prev) - energyOf(c)) < 0.02 && picked.length > 2) {
-        const before = picked[picked.length - 2];
-        if (before && Math.abs(energyOf(before) - energyOf(c)) < 0.02) return true;
-      }
+      // Vibe flow: shift mood gradually, never jump from mellow to hype.
+      if (prev && Math.abs(energyOf(prev) - energyOf(c)) > 0.3) return true;
     }
     return false;
   };
