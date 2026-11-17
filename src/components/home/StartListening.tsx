@@ -3,7 +3,7 @@ import { MoreVertical } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { getTopSignalArtists } from "@/services/tasteEvents";
 import { getListeningHistory } from "@/hooks/useListeningHistory";
-import { resolveArtistId, getArtistTopTracks, getChart, transformTrack } from "@/services/deezer";
+import { resolveArtistId, getArtistTopTracks, transformTrack } from "@/services/deezer";
 
 /** "Start listening" — swipeable columns of 3, 2 and 1 song rows. */
 export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[]) => void }) {
@@ -12,15 +12,15 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
   useEffect(() => {
     let off = false;
     (async () => {
-      const artists = Array.from(new Set([...getTopSignalArtists(4), ...getListeningHistory().map((t) => t.artist)])).filter(Boolean).slice(0, 3);
+      const artists = Array.from(new Set([...getTopSignalArtists(4), ...getListeningHistory().map((t) => t.artist)])).filter(Boolean).slice(0, 6);
       let out: Track[] = [];
       for (const name of artists) {
+        if (out.length >= 9) break;
         const id = await resolveArtistId(name).catch(() => null);
         if (!id) continue;
         const rows = await getArtistTopTracks(id, 4).catch(() => []);
-        out.push(...((rows as any[]) || []).slice(0, 2).map(transformTrack) as Track[]);
+        out.push(...((rows as any[]) || []).slice(0, 3).map(transformTrack) as Track[]);
       }
-      if (out.length < 6) out.push(...((await getChart(10).catch(() => [])) as any[]).map(transformTrack) as Track[]);
       const seen = new Set<string>();
       out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
       if (!off) setSongs(out.slice(0, 6));

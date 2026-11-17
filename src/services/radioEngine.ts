@@ -39,11 +39,12 @@ export const SESSION_TTL_MS = 3 * 60 * 60 * 1000;
 // related = inner circle & features, fanfav = slept-on album bangers,
 // trending = genre-locked trending, classic = all-time vibe anthems.
 const MIX = {
-  related: 0.35, fanfav: 0.35, trending: 0.15, classic: 0.15, recent: 0, hidden: 0,
+  related: 0.45, fanfav: 0.40, classic: 0.15, trending: 0, recent: 0, hidden: 0,
 } as const;
 type Bucket = keyof typeof MIX;
 /** DJ ordering cycle — the queue is laid out in this rotation. */
-const BUCKET_ORDER: Bucket[] = ["related", "trending", "fanfav", "recent", "classic", "hidden"];
+const ALL_BUCKETS: Bucket[] = ["related", "fanfav", "classic", "trending", "recent", "hidden"];
+const BUCKET_ORDER: Bucket[] = ["related", "fanfav", "related", "fanfav", "classic"];
 
 /** Minimum share of the queue released within the last 9 months. */
 const FRESH_TARGET = 0;
@@ -449,11 +450,12 @@ function arrange(pool: Scored[], limit: number): Scored[] {
   const ranked = [...pool].sort((a, b) => scoreOf(b) - scoreOf(a));
 
   const byBucket = new Map<Bucket, Scored[]>();
-  BUCKET_ORDER.forEach((b) => byBucket.set(b, []));
-  for (const c of ranked) byBucket.get(c.bucket)!.push(c);
+  ALL_BUCKETS.forEach((b) => byBucket.set(b, []));
+  // Charts are dropped entirely — only inner circle, album bangers and classics.
+  for (const c of ranked) if (MIX[c.bucket] > 0) byBucket.get(c.bucket)!.push(c);
 
   const quota = new Map<Bucket, number>();
-  BUCKET_ORDER.forEach((b) => quota.set(b, Math.round(MIX[b] * limit)));
+  ALL_BUCKETS.forEach((b) => quota.set(b, Math.round(MIX[b] * limit)));
 
   const picked: Scored[] = [];
   const perArtist = new Map<string, number>();
@@ -531,9 +533,9 @@ function arrange(pool: Scored[], limit: number): Scored[] {
     // Relax progressively rather than dropping songs.
     let recovered = false;
     for (let relax = 1; relax <= 3 && !recovered; relax++) {
-      const rest = BUCKET_ORDER.flatMap((b) => byBucket.get(b)!);
+      const rest = ALL_BUCKETS.flatMap((b) => byBucket.get(b)!);
       if (!rest.length) break;
-      BUCKET_ORDER.forEach((b) => quota.set(b, (quota.get(b) || 0) + Math.ceil(limit / 6)));
+      ALL_BUCKETS.forEach((b) => quota.set(b, (quota.get(b) || 0) + Math.ceil(limit / 6)));
       const next = pickFrom(rest, relax);
       if (next) { commit(next); recovered = true; }
     }
