@@ -211,6 +211,7 @@ export function markPlayed(track: Track | null | undefined) {
   const key = songKey(track.title, track.artist);
   played.add(key);
   cooldown.set(key, Date.now());
+  rememberRecommended([key]);
   rememberArtist(track.artist);
   saveCooldown();
 }
@@ -598,7 +599,7 @@ async function buildBatch(seed: Track | null, existing: Track[], limit: number):
 
   rememberQueue(arranged.map((c) => c.key));
   // Everything recommended here is unavailable for the next 7 days.
-  rememberRecommended(arranged.map((c) => c.key));
+  // Only songs that actually play get a cooldown (see markPlayed).
   return decorate(arranged.map((c) => toTrack(c, seed)));
 }
 

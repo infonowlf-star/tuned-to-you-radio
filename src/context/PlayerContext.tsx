@@ -102,6 +102,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const discoveryToken = useRef(0);
   const extendingRef = useRef(false);
   const hydratedRef = useRef(false);
+  const liveQueueRef = useRef<Track[]>([]);
   /** "fixed" = album/playlist tracklist order, "radio" = endless discovery. */
   const queueModeRef = useRef<"radio" | "fixed">("radio");
 
@@ -116,6 +117,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((p) => (p.currentTrack ? p : { ...p, queue: session.queue, currentTrack: session.queue[index] }));
   }, []);
 
+  useEffect(() => { liveQueueRef.current = state.queue; }, [state.queue]);
   // Persist lightweight session data (played IDs, queue, position).
   useEffect(() => {
     if (!state.queue.length) return;
@@ -204,6 +206,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     markPlayed(track);
     shuffleHistoryRef.current.clear();
     queueModeRef.current = "radio";
+    // Restructure instead of restarting: if the song is already queued, keep
+    // the songs after it and only top up in the background when running low.
+    const live = liveQueueRef.current;
+    const at = live.findIndex((t) => t.id === track.id);
+    const rest = at >= 0 ? live.slice(at) : [];
+    if (rest.length >= 6) {
+      setState((prev) => ({ ...prev, currentTrack: track, currentVideo: null, isPlaying: true, progress: 0, isVideoMode: false, queue: rest }));
+      if (rest.length < 15) extendQueue(track);
+      return;
+    }
     setState((prev) => ({
       ...prev,
       currentTrack: track,
@@ -214,7 +226,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       queue: [track],
     }));
     buildRecommendations(track, sourceList);
-  }, [buildRecommendations]);
+  }, [buildRecommendations, extendQueue]);
 
   /**
    * Ordered collection playback (album / playlist / artist top songs):

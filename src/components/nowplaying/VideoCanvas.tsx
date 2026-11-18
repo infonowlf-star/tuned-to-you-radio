@@ -207,7 +207,6 @@ export function VideoCanvas({ trackId, artwork, artist = "", title = "", enabled
 
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden select-none [container-type:size]", className)}>
-      {artwork && <img src={artwork} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-60" />}
       {active && (
         <iframe
           ref={frameRef}

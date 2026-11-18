@@ -133,7 +133,11 @@ export async function getRecommendations(
     seedArtistId ? dz("getArtistAlbums", { artistId: seedArtistId, limit: 12 }) : null,
   ]);
 
-  const relatedArtists = rows(related).slice(0, 10);
+  // Scene titans first: the biggest names in the circle spice up the mix,
+  // then a few closer peers so it still feels connected.
+  const relAll = rows(related);
+  const byFans = relAll.slice().sort((a: any, b: any) => (Number(b?.nb_fan) || 0) - (Number(a?.nb_fan) || 0));
+  const relatedArtists = [...byFans.slice(0, 6), ...relAll.filter((a: any) => !byFans.slice(0, 6).includes(a))].slice(0, 10);
   // Genre lock: trending only from the seed's own genre chart.
   let genreId = 0;
   if (seedTrack?.album?.id) {
