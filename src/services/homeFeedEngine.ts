@@ -687,15 +687,15 @@ function deezerPlaylistSections(input: FeedInput): SectionDescriptor[] {
   const g1 = g[0]?.name || "";
   const g2 = g[1]?.name || g1;
   return [
-    { id: "dzpl-editorial", title: "Deezer Editorial Playlists", subtitle: "Curated by Deezer", kind: "playlists",
+    { id: "dzpl-editorial", title: "Your top mixes", subtitle: "", kind: "playlists",
       load: deezerPlaylistRow("deezer editorial hits", 0, 20) },
-    { id: "dzpl-charts", title: "Playlists In The Charts", subtitle: "What the world is streaming", kind: "playlists",
+    { id: "dzpl-charts", title: "Popular playlists", subtitle: "What the world is streaming", kind: "playlists",
       load: deezerPlaylistRow("top charts playlist", 0, 20) },
     { id: "dzpl-genre", title: g1 ? `${g1} Playlists` : "Playlists For Your Taste", kind: "playlists",
       load: deezerPlaylistRow(`${g1 || "popular"} playlist`, g[0]?.id ?? 0, 20) },
-    { id: "dzpl-mood", title: "Mood Playlists", subtitle: "Chill, focus, party — pick a feeling", kind: "playlists",
+    { id: "dzpl-mood", title: "Mood", subtitle: "Chill, focus, party — pick a feeling", kind: "playlists",
       load: deezerPlaylistRow(`${g2 ? g2 + " " : ""}mood playlist`, null, 20) },
-    { id: "dzpl-workout", title: "Playlists To Move To", subtitle: "Workout and energy boosters", kind: "playlists",
+    { id: "dzpl-workout", title: "Workout", subtitle: "Workout and energy boosters", kind: "playlists",
       load: deezerPlaylistRow("workout energy playlist", null, 20) },
   ] as SectionDescriptor[];
 }

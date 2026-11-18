@@ -5,6 +5,7 @@ import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
 import { cardStylePref } from "@/hooks/useUiPrefs";
 import { PastelMixCard, pickVariant } from "./PastelMixCard";
+import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
 import { getAlbumTracks, transformTrack } from "@/services/deezer";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
 
@@ -141,8 +142,8 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       ));
     }
     if (data.playlists?.length) {
-      return data.playlists.slice(0, 20).map((p) => (
-        <PlaylistCard key={p.id} playlist={p} onClick={() => navigate(`/playlist/${p.id}`)} />
+      return data.playlists.slice(0, 20).map((p, i) => (
+        <DeezerPlaylistCard key={p.id} playlist={p} index={i} />
       ));
     }
     if (data.artists?.length) {
