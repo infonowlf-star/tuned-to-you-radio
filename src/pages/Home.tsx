@@ -179,6 +179,7 @@ export default function Home() {
 
       <main className="relative space-y-4 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
         <h1 className="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">{greeting()}</h1>
+        <HomeFilterPills value={filter} onChange={(v) => { setFilter(v); setVisibleCount(INITIAL_BATCH); }} />
         <QuickAccessGrid />
         <AlbumHighlight />
         <StartListening onPlay={handlePlay} />

@@ -38,11 +38,6 @@ const filterOptions: { type: FilterType; label: string; icon: React.ReactNode }[
   { type: 'artists', label: 'Artists', icon: <User className="h-3 w-3" /> },
   { type: 'albums', label: 'Albums', icon: <Disc className="h-3 w-3" /> },
   { type: 'playlists', label: 'Playlists', icon: <Music className="h-3 w-3" /> },
-  { type: 'mixes', label: 'Mixes', icon: <Radio className="h-3 w-3" /> },
-  { type: 'unreleased', label: 'Unreleased', icon: null },
-  { type: 'remixes', label: 'Remixes', icon: null },
-  { type: 'youtube', label: 'YouTube', icon: null },
-  { type: 'deezer', label: 'Deezer', icon: null },
 ];
 
 const isSpeechRecognitionSupported = () => 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
