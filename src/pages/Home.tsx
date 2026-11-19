@@ -15,7 +15,6 @@ import { AppLogo } from "@/components/brand/AppLogo";
 import { HomeFilterPills, type HomeFilter } from "@/components/home/HomeFilterPills";
 import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
-import { AlbumHighlight } from "@/components/home/AlbumHighlight";
 import { StartListening } from "@/components/home/StartListening";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -178,10 +177,11 @@ export default function Home() {
       </header>
 
       <main className="relative space-y-4 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
-        <h1 className="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">{greeting()}</h1>
-        <HomeFilterPills value={filter} onChange={(v) => { setFilter(v); setVisibleCount(INITIAL_BATCH); }} />
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate("/profile")} aria-label="Profile" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[14px] font-bold text-primary-foreground">{getDisplayName().charAt(0).toUpperCase()}</button>
+          <div className="min-w-0 flex-1"><HomeFilterPills value={filter} onChange={(v) => { setFilter(v); setVisibleCount(INITIAL_BATCH); }} /></div>
+        </div>
         <QuickAccessGrid />
-        <AlbumHighlight />
         <StartListening onPlay={handlePlay} />
         {visibleSections.map((section, i) => (
           <div key={section.id} className="space-y-4">

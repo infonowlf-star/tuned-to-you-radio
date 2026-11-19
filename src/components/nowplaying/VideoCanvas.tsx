@@ -227,7 +227,7 @@ export function VideoCanvas({ trackId, artwork, artist = "", title = "", enabled
           style={{ width: "max(100%, 177.78cqh)", height: "max(100%, 56.25cqw)" }}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-background/90" />
+      {active && <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-background/90" />}
     </div>
   );
 }

@@ -481,7 +481,7 @@ export default function Search() {
   const visibleItems = topItems.filter((e) => {
     if (activeFilter === 'tracks') return e.type === 'track';
     if (activeFilter === 'artists') return e.type === 'artist';
-    if (activeFilter === 'albums') return false;
+    if (activeFilter === 'albums') return e.type === 'album';
     if (activeFilter === 'youtube') return e.type === 'track' && String((e.item as any).id).startsWith('yt-');
     if (activeFilter === 'deezer') return e.type === 'artist' || (e.type === 'track' && !String((e.item as any).id).startsWith('yt-'));
     if (activeFilter === 'unreleased') return e.type === 'track' && /unreleased|leak|snippet|demo|freestyle/i.test((e.item as any).title || '');
@@ -489,9 +489,9 @@ export default function Search() {
     if (activeFilter === 'playlists') return e.type === 'playlist';
     if (activeFilter !== 'all') return false;
     if (e.type === 'artist') return true;
-    if (e.type === 'album') return false;
+    if (e.type === 'album') return e.item === albumMatch || (!albumMatch && e === topItems.find((x) => x.type === 'album'));
     return true;
-  });
+  }).sort((a, b) => (b.item === albumMatch ? 1 : 0) - (a.item === albumMatch ? 1 : 0));
 
 
 
@@ -511,7 +511,7 @@ export default function Search() {
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <div className="relative flex-1">
+            <div className="relative flex-1 rounded-full bg-secondary px-4 py-2">
               <input
                 type="text"
                 autoFocus={!persistedSearch.query}
@@ -554,7 +554,7 @@ export default function Search() {
               className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
                 activeFilter === filter.type
                   ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-foreground hover:bg-muted'
+                  : 'border border-border bg-secondary text-foreground hover:bg-muted'
               }`}>{filter.label}</button>
           ))}
         </motion.div>
@@ -575,14 +575,6 @@ export default function Search() {
 
           {activeFilter !== 'mixes' && visibleItems.length > 0 && (
             <section className="-mx-2">
-              {/* Query suggestions — Spotify style magnifier rows */}
-              {[...new Set([debouncedQuery, ...filteredTracks.slice(0, 3).map((t) => `${t.title} ${t.artist}`.toLowerCase())])]
-                .filter(Boolean).slice(0, 2).map((sug) => (
-                <button key={sug} onClick={() => setQuery(sug)} className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-white/5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary"><SearchIcon className="h-5 w-5 text-foreground" /></span>
-                  <span className="truncate text-[15px] text-foreground">{sug}</span>
-                </button>
-              ))}
               <div>
                 {visibleItems.map((entry, i) => {
                   if (entry.type === 'track') {

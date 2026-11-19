@@ -7,7 +7,6 @@ import { parseSyncedLyrics } from "@/components/nowplaying/LyricsStream";
 import { searchArtist, getArtistAlbums, transformAlbum } from "@/services/deezer";
 import { getLikedArtists, toggleLikedArtist } from "@/pages/Library";
 import { toTitleCase } from "@/utils/toTitleCase";
-import { lyricsColor } from "@/utils/dominantColor";
 
 /** Phone Now Playing, below the controls: lyrics snippet, artist, up next, albums. */
 export function NowPlayingExtras({ currentTime }: { currentTime: number }) {
@@ -40,7 +39,7 @@ export function NowPlayingExtras({ currentTime }: { currentTime: number }) {
   return (
     <div className="relative z-10 space-y-5 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-2 lg:hidden">
       {snippet.length > 0 && (
-        <button onClick={() => navigate("/lyrics")} className="block w-full rounded-xl p-4 text-left" style={{ background: lyricsColor(currentTrack.id) }}>
+        <button onClick={() => navigate("/lyrics")} className="block w-full rounded-xl bg-background/20 p-4 text-left">
           <p className="mb-2 text-[13px] font-bold text-foreground">Lyrics preview</p>
           {snippet.map((l, i) => (
             <p key={i} className={`text-[20px] font-bold leading-snug ${i === 0 && l.time >= 0 ? "text-foreground" : "text-foreground/55"}`}>{l.text}</p>
