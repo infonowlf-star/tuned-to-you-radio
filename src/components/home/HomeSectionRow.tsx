@@ -80,7 +80,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       return groups.map((g, i) => {
         const names = [...new Set(g.map((t) => t.artist))];
         return (
-          <PastelMixCard key={g[0].id} index={i} badge={badge} variant="mix" title={badge === "RADIO" ? `${names[0] || g[0].title} Radio` : badge === "INSPIRED" ? `Inspired by ${names[0] || g[0].title}` : badge === "MIX" ? (/made for you/i.test(section.title) ? `Daily Mix ${i + 1}` : `${names[0] || g[0].title} Mix`) : (names[0] || g[0].title)}
+          <PastelMixCard key={g[0].id} index={i} badge={badge} variant={/(made for you|daily mix)/i.test(section.title) ? "dailyMix" : "mix"} title={badge === "RADIO" ? `${names[0] || g[0].title} Radio` : badge === "INSPIRED" ? `Inspired by ${names[0] || g[0].title}` : badge === "MIX" ? (/made for you/i.test(section.title) ? `Daily Mix ${i + 1}` : `${names[0] || g[0].title} Mix`) : (names[0] || g[0].title)}
             images={g.map((t) => t.artwork || "/placeholder.svg")}
             sub={badge !== "FEATURED" ? `${names.slice(0, 3).join(", ")} and more` : names.length > 1 ? `With ${names.slice(1, 3).join(", ")} and more` : `${g[0].title} and more`}
             onClick={() => onPlay(g[0], songs.slice(i * 3).concat(songs.slice(0, i * 3)))} />
@@ -155,14 +155,14 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   })();
 
   return (
-    <section ref={ref} className="space-y-1.5 lg:space-y-3">
+    <section ref={ref} className="space-y-3">
       <div className="flex items-end justify-between gap-3 px-1">
         <div className="min-w-0">
-          <h2 className="truncate text-[20px] font-bold leading-[26px] text-foreground sm:text-[22px]">{data?.title || section.title}</h2>
+          <h2 className="truncate text-[22px] font-bold leading-tight tracking-tight text-foreground sm:text-[24px]">{data?.title || section.title}</h2>
         </div>
       </div>
       <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-0.5 scrollbar-hide snap-x snap-mandatory lg:-mx-2 lg:px-2">
-        <div className="flex items-start gap-2 sm:gap-2.5 lg:gap-3">
+        <div className="flex items-start gap-3">
           {items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
             section.kind === "videos" ? <VideoSkeleton key={i} />
               : section.kind === "songlist" ? <ListSkeleton key={i} />

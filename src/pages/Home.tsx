@@ -176,7 +176,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="relative space-y-4 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
+      <main className="relative space-y-7 bg-background px-4 lg:hidden pt-[calc(1.25rem+env(safe-area-inset-top))] lg:space-y-8 lg:bg-transparent lg:px-8 lg:pt-2">
         <div className="flex items-center gap-2">
           <button onClick={() => navigate("/profile")} aria-label="Profile" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[14px] font-bold text-primary-foreground">{getDisplayName().charAt(0).toUpperCase()}</button>
           <div className="min-w-0 flex-1"><HomeFilterPills value={filter} onChange={(v) => { setFilter(v); setVisibleCount(INITIAL_BATCH); }} /></div>

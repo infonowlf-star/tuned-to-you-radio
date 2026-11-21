@@ -8,7 +8,7 @@ import type { Track } from "@/data/mockData";
  * Responsive card width — roughly 2 cards on phones, 3 on tablets and
  * 4 on desktop, with a small peek so the row reads as scrollable.
  */
-const CARD_W = "w-[calc((100vw-44px)/2.2)] min-w-[140px] max-w-[175px] sm:w-[160px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
+const CARD_W = "w-[calc((100vw-48px)/2.15)] min-w-[140px] max-w-[180px] sm:w-[170px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
 /** Premium Spotify-grade artwork frame: soft graphite base, deep drop shadow. */
 /** Neon fallbacks shown while artwork loads (instead of flat black). */
 const NEON = [
@@ -29,8 +29,8 @@ const PLAY_FAB =
   "absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-card transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100";
 const CARD_BTN = "rn-card group shrink-0 snap-start text-left transition-colors duration-200 active:scale-[0.97] lg:rounded-md lg:bg-card/60 lg:p-3 lg:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 /** Spotify card typography: 14px semibold title, 12px normal muted subtitle. */
-const TITLE = "mt-1.5 line-clamp-1 text-[12.5px] lg:text-[16px] font-semibold leading-[18px] lg:leading-[22px] text-foreground";
-const SUB = "mt-0.5 line-clamp-2 text-[11.5px] lg:text-[14px] font-normal leading-[15px] lg:leading-[19px] text-muted-foreground";
+const TITLE = "mt-2 line-clamp-1 text-[14px] lg:text-[16px] font-bold leading-[19px] lg:leading-[22px] text-foreground";
+const SUB = "mt-0.5 line-clamp-2 text-[13px] lg:text-[14px] font-normal leading-[17px] lg:leading-[19px] text-muted-foreground";
 
 
 function fmtDuration(seconds?: number) {

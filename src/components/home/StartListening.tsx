@@ -34,8 +34,8 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
   return (
     <section className="space-y-2">
       <div>
-        <p className="text-[12px] text-muted-foreground">Jump into a session based on your tastes</p>
-        <h2 className="text-lg font-extrabold tracking-tight text-foreground">Start listening</h2>
+        <p className="text-[13px] text-muted-foreground">Jump into a session based on your tastes</p>
+        <h2 className="text-[22px] font-bold leading-tight tracking-tight text-foreground">Start listening</h2>
       </div>
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide">
         {columns.map((col, ci) => (
@@ -43,7 +43,7 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
             {col.map((t) => (
               <div key={t.id} className="flex items-center gap-3">
                 <button onClick={() => onPlay(t, songs)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <img src={t.artwork || "/placeholder.svg"} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded object-cover" />
+                  <img src={t.artwork || "/placeholder.svg"} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-[4px] object-cover" />
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-semibold text-foreground">{t.title}</span>
                     <span className="flex items-center gap-1.5 truncate text-[12px] text-muted-foreground">
