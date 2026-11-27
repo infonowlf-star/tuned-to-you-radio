@@ -181,6 +181,7 @@ export default function Home() {
           <button onClick={() => navigate("/profile")} aria-label="Profile" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[14px] font-bold text-primary-foreground">{getDisplayName().charAt(0).toUpperCase()}</button>
           <div className="min-w-0 flex-1"><HomeFilterPills value={filter} onChange={(v) => { setFilter(v); setVisibleCount(INITIAL_BATCH); }} /></div>
         </div>
+        <p className="px-1 text-[13px] font-medium leading-[18px] text-muted-foreground">Daily mixes, artist radios, and new releases curated for your taste.</p>
         <QuickAccessGrid />
         <StartListening onPlay={handlePlay} />
         {visibleSections.map((section, i) => (

@@ -8,16 +8,16 @@ import type { Track } from "@/data/mockData";
  * Responsive card width — roughly 2 cards on phones, 3 on tablets and
  * 4 on desktop, with a small peek so the row reads as scrollable.
  */
-const CARD_W = "w-[calc((100vw-48px)/2.15)] min-w-[140px] max-w-[180px] sm:w-[170px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
+const CARD_W = "w-[calc((100vw-48px)/1.84)] min-w-[164px] max-w-[210px] sm:w-[170px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
 /** Premium Spotify-grade artwork frame: soft graphite base, deep drop shadow. */
 /** Neon fallbacks shown while artwork loads (instead of flat black). */
 const NEON = [
-  "bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600",
-  "bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600",
-  "bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600",
-  "bg-gradient-to-br from-sky-400 via-blue-600 to-violet-600",
-  "bg-gradient-to-br from-lime-400 via-green-500 to-emerald-700",
-  "bg-gradient-to-br from-pink-400 via-rose-500 to-red-600",
+  "bg-gradient-to-br from-primary via-primary/80 to-destructive",
+  "bg-gradient-to-br from-destructive via-primary/90 to-primary/70",
+  "bg-gradient-to-br from-primary/90 via-destructive to-primary/75",
+  "bg-gradient-to-br from-destructive/90 via-primary/80 to-destructive/70",
+  "bg-gradient-to-br from-primary/80 via-destructive/90 to-primary/60",
+  "bg-gradient-to-br from-destructive via-primary/75 to-destructive/80",
 ];
 const neonFor = (k: string | number = "") => NEON[Math.abs([...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % NEON.length];
 let skelIdx = 0;
@@ -30,7 +30,7 @@ const PLAY_FAB =
 const CARD_BTN = "rn-card group shrink-0 snap-start text-left transition-colors duration-200 active:scale-[0.97] lg:rounded-md lg:bg-card/60 lg:p-3 lg:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 /** Spotify card typography: 14px semibold title, 12px normal muted subtitle. */
 const TITLE = "mt-2 line-clamp-1 text-[14px] lg:text-[16px] font-bold leading-[19px] lg:leading-[22px] text-foreground";
-const SUB = "mt-0.5 line-clamp-2 text-[13px] lg:text-[14px] font-normal leading-[17px] lg:leading-[19px] text-muted-foreground";
+const SUB = "mt-0.5 line-clamp-3 text-[13px] lg:text-[14px] font-normal leading-[17px] lg:leading-[19px] text-muted-foreground";
 
 
 function fmtDuration(seconds?: number) {

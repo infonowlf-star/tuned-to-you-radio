@@ -154,11 +154,21 @@ export function HomeSectionRow({ section, onPlay }: Props) {
     return null;
   })();
 
+  const sectionSubtitle = section.subtitle || (
+    section.kind === "artists" ? "Artists behind the music in your rotation."
+      : section.kind === "albums" ? "Full projects and standout cuts picked for your taste."
+        : section.kind === "videos" ? "Performances and new moments from the artists you follow."
+          : /radio/i.test(section.title) ? "More of this sound, with familiar voices and fresh finds."
+            : /made for you|daily mix/i.test(section.title) ? "Favorites, deep cuts, and new discoveries picked for you."
+              : "Picked from the artists and sounds you keep coming back to."
+  );
+
   return (
     <section ref={ref} className="space-y-3">
-      <div className="flex items-end justify-between gap-3 px-1">
+      <div className="flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <h2 className="truncate text-[22px] font-bold leading-tight tracking-tight text-foreground sm:text-[24px]">{data?.title || section.title}</h2>
+          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-[18px] text-muted-foreground sm:text-[14px]">{sectionSubtitle}</p>
         </div>
       </div>
       <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-0.5 scrollbar-hide snap-x snap-mandatory lg:-mx-2 lg:px-2">
