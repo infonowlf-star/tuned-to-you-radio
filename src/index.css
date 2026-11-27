@@ -1,4 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@font-face {
+  font-family: "SpotifyMixUI";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Regular-76c92fb1a35c462f73429fa8865163eb.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SpotifyMixUI";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Bold-09c45a3a0ce9d2971e62cb26e97760fb.woff2") format("woff2");
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

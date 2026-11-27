@@ -78,7 +78,7 @@ export default function FullLyrics() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
       className="fixed inset-0 z-[60] flex flex-col overflow-hidden"
-      style={{ background: dynamicBg, fontFamily: "'Instrument Serif', serif" }}
+      style={{ background: dynamicBg }}
       onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
 
       {/* Full-screen background wash from the album art */}
