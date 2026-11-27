@@ -15,7 +15,9 @@ const MIX_TAGS = ["#1ee3f0", "#f5f03a", "#ff6fb5", "#7cf07c", "#ffa94d"];
 export function bannerIndex(seed: string, index: number) {
   let h = index * 31;
   for (let i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) >>> 0;
-  return h % BANNERS.length;
+  // Titles that differ by one character (Daily Mix 1 / 2 / 3) collide without
+  // the index term, so fold the position in to spread colours across a row.
+  return (h + index * 3) % BANNERS.length;
 }
 
 /** Stable random card layout so cards in one row don't all look the same. */
