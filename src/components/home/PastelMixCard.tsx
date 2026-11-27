@@ -61,7 +61,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, onPla
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-secondary shadow-card">
           <img src={images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
           <span className="absolute left-2 top-2 h-3 w-3 rounded-full" style={{ background: c.bar }} />
-          <span className="absolute bottom-[12%] left-0 right-[8%] flex items-center">
+          <span className="absolute bottom-[12%] left-0 right-[3.5rem] flex items-center">
             <span className="h-7 w-1.5 shrink-0" style={{ background: c.bar }} />
             <span className="ml-1.5 flex h-7 min-w-0 flex-1 items-center truncate px-1.5 text-[14px] font-bold text-background" style={{ background: c.bg }}>{title}</span>
           </span>
@@ -96,7 +96,7 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, onPla
             <img src={main} alt="" loading="lazy" className="aspect-square w-[52%] rounded-full object-cover shadow-xl" />
           </div>
         )}
-        <span className="absolute bottom-2 left-2.5 right-2.5 truncate text-[18px] font-extrabold leading-tight tracking-tight text-black lg:text-[20px]">{title}</span>
+        <span className="absolute bottom-2 left-2.5 right-2.5 truncate pr-11 text-[18px] font-extrabold leading-tight tracking-tight text-black lg:text-[20px]">{title}</span>
         <span role="button" tabIndex={0} aria-label={`Play ${title}`} onClick={(e) => { e.stopPropagation(); (onPlay ?? onClick)(); }} className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-all ${onPlay ? "opacity-100 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`}>
           <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
         </span>
