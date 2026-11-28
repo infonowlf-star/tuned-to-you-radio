@@ -38,7 +38,7 @@ export function MiniPlayer() {
       <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
         className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-40 px-2 pb-1">
         <div onClick={() => navigate(isVideoMode ? "/video-player" : "/now-playing")}
-          className="relative mx-auto flex h-14 max-w-xl cursor-pointer items-center gap-2.5 overflow-hidden rounded-md bg-[hsl(var(--primary)/0.35)] px-2 shadow-elevated">
+          className="relative mx-auto flex h-14 max-w-xl cursor-pointer items-center gap-2.5 overflow-hidden rounded-md border border-white/10 bg-black px-2 shadow-elevated">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rn-art shadow-card">
             {currentTrack && !isVideoMode ? <TrackArtwork track={currentTrack} alt={title} className="h-full w-full" loading="eager" /> : <img src={artwork} alt={title} className="h-full w-full object-cover" />}
             {isVideoMode && <div className="absolute inset-0 flex items-center justify-center bg-background/40"><Video className="h-3 w-3 text-foreground" /></div>}
