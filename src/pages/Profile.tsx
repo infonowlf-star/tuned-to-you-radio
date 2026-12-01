@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Settings, Music, ChevronRight, Play, ChevronLeft, Plus, X, Search as SearchIcon, Heart, ListMusic, Clock } from "lucide-react";
+import { Camera, Settings, Music, ChevronRight, Play, ChevronLeft, Plus, X, Search as SearchIcon, Heart, ListMusic, Clock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import { useListeningHistory } from "@/hooks/useListeningHistory";
 import { toTitleCase } from "@/utils/toTitleCase";
 import { PhoneSyncScanner } from "@/components/player/PhoneSyncScanner";
 import { ProfileSettingsList } from "@/components/profile/ProfileSettingsList";
+import { toast } from "sonner";
 
 /** Persist followed artists back into onboarding prefs (local + profile row). */
 async function saveFollowedArtists(artists: string[]) {
@@ -38,6 +39,7 @@ export default function Profile() {
   const { songs: liked } = useLikedSongs();
   const { history } = useListeningHistory();
   const [profile, setProfile] = useState<{ display_name: string | null; avatar_url: string | null } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [followed, setFollowed] = useState<string[]>([]);
   const [addOpen, setAddOpen] = useState(false);
   const syncPin = (() => { try { return new URLSearchParams(window.location.hash.split("?")[1] || "").get("sync"); } catch { return null; } })();
@@ -53,6 +55,26 @@ export default function Profile() {
   useEffect(() => { setFollowed(prefs?.artists || []); }, [prefs?.artists]);
 
   const displayName = profile?.display_name || user?.email?.split("@")[0] || "You";
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result as string;
+      setProfile((prev) => ({ display_name: prev?.display_name || null, avatar_url: dataUrl }));
+      try { localStorage.setItem("routenet_custom_avatar", dataUrl); } catch {}
+      if (user) {
+        try { await supabase.from("profiles").update({ avatar_url: dataUrl }).eq("user_id", user.id); } catch {}
+      }
+      toast.success("Profile photo updated");
+    };
+    reader.readAsDataURL(file);
+  };
 
   const likedTracks: Track[] = useMemo(() => liked.map(likedSongToTrack), [liked]);
 
@@ -114,7 +136,20 @@ export default function Profile() {
                   <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-muted-foreground">{displayName.charAt(0).toUpperCase()}</div>
                 )}
               </div>
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-primary-foreground">Pro</span>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Change profile picture"
+                className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-105 active:scale-95"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
             </div>
             <h1 className="mt-4 text-[22px] font-extrabold tracking-tight text-foreground">{displayName}</h1>
             <p className="mt-0.5 text-[12px] text-muted-foreground">{followed.length} artists followed • {playlists?.length || 0} playlists</p>

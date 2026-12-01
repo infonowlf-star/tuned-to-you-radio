@@ -314,7 +314,7 @@ export function ArtistCard({ artist, onClick }: {
   onClick: () => void;
 }) {
   return (
-    <button onClick={onClick} className={cn(CARD_BTN, "text-center", CARD_W)}>
+    <button onClick={onClick} className={cn(CARD_BTN, "text-center", "w-[calc((100vw-48px)/2.5)] min-w-[115px] max-w-[145px] shrink-0 snap-start select-none md:w-[150px] md:min-w-[150px]")}>
       <div className={`relative mx-auto aspect-square w-full overflow-hidden rounded-full shadow-card ${neonFor(artist.id)} transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50`}>
         {artist.picture
           ? <img src={artist.picture} alt={artist.name} loading="lazy" decoding="async" className={IMG} />

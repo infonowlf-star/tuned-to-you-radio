@@ -488,7 +488,8 @@ export default function Search() {
     if (activeFilter === 'remixes') return e.type === 'track' && /remix|sped up|slowed|edit|mix\b/i.test((e.item as any).title || '');
     if (activeFilter === 'playlists') return e.type === 'playlist';
     if (activeFilter !== 'all') return false;
-    if (e.type === 'artist') return true;
+    // Exclude artists from 'All' — they only appear in the 'Artists' tab
+    if (e.type === 'artist') return false;
     if (e.type === 'album') return e.item === albumMatch || (!albumMatch && e === topItems.find((x) => x.type === 'album'));
     return true;
   }).sort((a, b) => (b.item === albumMatch ? 1 : 0) - (a.item === albumMatch ? 1 : 0));

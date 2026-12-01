@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDownCircle, CheckCircle2, ChevronDown, ChevronLeft, MonitorPlay, MonitorSpeaker, PlusCircle, Heart, Loader2, ListMusic, MessageSquareQuote, Mic2, MoreHorizontal, Pause, Play, Plus, Repeat, Repeat1, Share2, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { ArrowDownCircle, CheckCircle2, ChevronDown, ChevronLeft, Layers, MonitorPlay, MonitorSpeaker, PlusCircle, Heart, Loader2, ListMusic, MessageSquareQuote, Mic2, MoreHorizontal, Pause, Play, Plus, Repeat, Repeat1, Share2, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { AddToPlaylistDialog } from "@/components/AddToPlaylistDialog";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { AudioFxPanel } from "@/components/player/AudioFxPanel";
 import { usePlayer } from "@/context/PlayerContext";
-import { artworkShapePref, applyArtworkShape } from "@/hooks/useUiPrefs";
 import { cn } from "@/lib/utils";
 import { SyncedVideoPanel } from "@/components/nowplaying/SyncedVideoPanel";
 import { VideoCanvas } from "@/components/nowplaying/VideoCanvas";
@@ -47,6 +46,32 @@ export default function NowPlaying() {
   const [downloadPercent, setDownloadPercent] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
+  type CanvasMode = "cover" | "metadata" | "video";
+  const [canvasMode, setCanvasMode] = useState<CanvasMode>(() => {
+    return (localStorage.getItem("routenet_canvas_mode") as CanvasMode) || "cover";
+  });
+  const [showCanvasSheet, setShowCanvasSheet] = useState(false);
+
+  const selectCanvasMode = (mode: CanvasMode) => {
+    setCanvasMode(mode);
+    localStorage.setItem("routenet_canvas_mode", mode);
+    if (mode === "video") {
+      toggleCanvas(true);
+    } else {
+      toggleCanvas(false);
+    }
+    setShowCanvasSheet(false);
+  };
+
+  // Local circular cover art shape strictly isolated to Now Playing
+  const [npArtShape, setNpArtShape] = useState<"square" | "round">(() => {
+    return (localStorage.getItem("routenet_np_art_shape") as any) || "square";
+  });
+  const toggleNpArtShape = () => {
+    const next = npArtShape === "round" ? "square" : "round";
+    localStorage.setItem("routenet_np_art_shape", next);
+    setNpArtShape(next);
+  };
   const [videoActive, setVideoActive] = useState(false);
   // Artwork is the default; the background video only plays after "Switch to video".
   const [canvasOn, setCanvasOn] = useState(() => localStorage.getItem("routenet_canvas_on") === "1");
@@ -54,8 +79,6 @@ export default function NowPlaying() {
   const showCanvas = canvasOn && videoActive;
   const [volume, setVolume] = useState(() => getGlobalVolume());
   const [lyricsOnly, setLyricsOnly] = useState(false);
-  const artShape = artworkShapePref.use();
-  const toggleArtShape = () => { const v = artShape === "round" ? "square" : "round"; artworkShapePref.set(v); applyArtworkShape(v); };
   /** Deezer metadata for the current song (title / artist / album / hi-res art). */
   const [meta, setMeta] = useState<DeezerMeta | null>(null);
 
@@ -242,8 +265,13 @@ export default function NowPlaying() {
           <span className="block truncate pl-5 text-[12px] font-bold text-foreground">Now playing</span>
         </button>
         <div className="flex items-center gap-5">
-          <button onClick={() => toggleCanvas(!canvasOn)} aria-label={canvasOn ? "Switch to artwork" : "Switch to video"} className={cn("text-foreground", canvasOn && "text-primary")}>
-            <MonitorPlay className="h-5 w-5" />
+          <button
+            onClick={() => setShowCanvasSheet(true)}
+            aria-label="Canvas mode"
+            className={cn("flex items-center gap-1 text-[13px] font-bold text-foreground", canvasMode !== "cover" && "text-primary")}
+          >
+            <Layers className="h-5 w-5" />
+            <span className="text-[11px] capitalize">{canvasMode}</span>
           </button>
           <button onClick={() => setShowVolume((v) => !v)} aria-label="Device and volume" className="text-foreground">
             <MonitorSpeaker className="h-5 w-5" />
@@ -253,13 +281,37 @@ export default function NowPlaying() {
 
       <div className="relative z-10 flex min-h-[calc(100dvh-9rem)] shrink-0 flex-col px-6 pb-4 lg:hidden">
         <div className="flex min-h-0 flex-1 items-center justify-center pb-2 pt-1">
-          {!showCanvas ? (
+          {canvasMode === "video" && showCanvas ? (
+            <div className="flex h-full w-full items-end">
+              <PhoneLyricLine title={currentTrack.title} artist={currentTrack.artist} currentTime={currentTime} onOpen={() => navigate("/lyrics")} />
+            </div>
+          ) : canvasMode === "metadata" ? (
             <motion.div
-              key={currentTrack.id}
+              key="metadata-view"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex flex-col justify-center rounded-2xl bg-card/60 border border-border/40 p-6 text-left w-full max-w-[min(82vw,40dvh)] aspect-square shadow-xl"
+            >
+              <span className="rounded-full bg-primary/20 text-primary w-fit px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">
+                Track Info
+              </span>
+              <h2 className="mt-3 text-[19px] font-extrabold text-foreground line-clamp-2">{display.title}</h2>
+              <p className="mt-1 text-[14px] font-semibold text-foreground/80">{display.artist}</p>
+              <div className="mt-4 space-y-1.5 border-t border-border/30 pt-3 text-[12px] text-muted-foreground">
+                <p><span className="text-foreground/70 font-medium">Album:</span> {display.album || "Single"}</p>
+                <p><span className="text-foreground/70 font-medium">Duration:</span> {formatTime(actualDuration)}</p>
+                <p><span className="text-foreground/70 font-medium">Quality:</span> 320 kbps Lossless</p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="cover-view"
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className={cn("aspect-square w-full max-w-[min(78vw,38dvh)] overflow-hidden shadow-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)] transition-[border-radius] duration-500", artShape === "round" ? "rounded-full" : "rounded-xl")}
-              data-x="-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)]"
+              className={cn(
+                "aspect-square w-full max-w-[min(78vw,38dvh)] overflow-hidden shadow-[0_24px_60px_-14px_hsl(0_0%_0%/0.75)] transition-[border-radius] duration-500",
+                npArtShape === "round" ? "rounded-full" : "rounded-xl"
+              )}
             >
               {isResolving ? (
                 <div className="flex h-full w-full items-center justify-center bg-secondary"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
@@ -267,10 +319,6 @@ export default function NowPlaying() {
                 <img src={display.artwork} alt={display.title} className="h-full w-full object-cover" />
               )}
             </motion.div>
-          ) : (
-            <div className="flex h-full w-full items-end">
-              <PhoneLyricLine title={currentTrack.title} artist={currentTrack.artist} currentTime={currentTime} onOpen={() => navigate("/lyrics")} />
-            </div>
           )}
         </div>
 
@@ -339,7 +387,9 @@ export default function NowPlaying() {
 
       <section className="relative z-10 flex shrink-0 items-center justify-around px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5 lg:hidden">
         <button onClick={() => navigate("/queue")} aria-label="Queue" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80"><ListMusic className="h-5 w-5" /></button>
-        <button onClick={() => toggleCanvas(!canvasOn)} aria-label="Video" className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80", canvasOn && "text-primary")}><MonitorPlay className="h-5 w-5" /></button>
+        <button onClick={() => setShowCanvasSheet(true)} aria-label="Canvas" className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80", canvasMode !== "cover" && "text-primary")}>
+          <Layers className="h-5 w-5" />
+        </button>
         <button onClick={() => navigate("/lyrics")} aria-label="Lyrics" className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80"><Mic2 className="h-5 w-5" /></button>
         <button onClick={handleDownload} aria-label="Download" className="relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ease-out active:scale-90 text-foreground/80">
           <svg viewBox="0 0 44 44" className="absolute inset-0 h-11 w-11 -rotate-90">
@@ -372,11 +422,11 @@ export default function NowPlaying() {
                   { icon: ListMusic, label: "Go to queue", action: () => navigate("/queue") },
                   { icon: Mic2, label: "View artist", action: () => navigate(`/artist/${encodeURIComponent(display.artist)}`) },
                   { icon: MessageSquareQuote, label: "Show lyrics", action: () => navigate("/lyrics") },
-                  { icon: MonitorPlay, label: canvasOn ? "Switch to artwork" : "Switch to video", action: () => toggleCanvas(!canvasOn) },
+                  { icon: Layers, label: "Canvas display mode", action: () => setShowCanvasSheet(true) },
                   { icon: Volume2, label: "Sleep timer", action: () => navigate("/sleep-timer") },
                   { icon: ArrowDownCircle, label: downloadStatus === "done" ? "Downloaded" : "Download", action: handleDownload },
                   { icon: Share2, label: "Share", action: () => setShowShareSheet(true) },
-                  { icon: CheckCircle2, label: artShape === "round" ? "Square artwork" : "Round artwork", action: toggleArtShape },
+                  { icon: CheckCircle2, label: npArtShape === "round" ? "Square artwork" : "Round artwork", action: toggleNpArtShape },
                 ].map(({ icon: Icon, label, action }) => (
                   <Button key={label} variant="ghost" onClick={() => { action(); setShowMore(false); }} className="justify-start rounded-xl px-3 text-sm font-bold">
                     <Icon className="h-4 w-4 text-primary" />{label}
@@ -396,6 +446,39 @@ export default function NowPlaying() {
             startSeconds={currentTime}
             onClose={() => setShowVideo(false)}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showCanvasSheet && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm" onClick={() => setShowCanvasSheet(false)} />
+            <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border border-border bg-card p-5 shadow-elevated">
+              <h3 className="mb-3 text-[17px] font-bold text-foreground">Canvas Display Mode</h3>
+              <div className="grid gap-2">
+                {[
+                  { mode: "cover" as const, label: "Cover Art", desc: "Display standard album artwork" },
+                  { mode: "metadata" as const, label: "Metadata", desc: "Display detailed track and album information" },
+                  { mode: "video" as const, label: "Video", desc: "Display synced background video canvas" },
+                ].map(({ mode, label, desc }) => (
+                  <button
+                    key={mode}
+                    onClick={() => selectCanvasMode(mode)}
+                    className={cn(
+                      "flex items-center justify-between rounded-xl p-3 text-left transition-colors",
+                      canvasMode === mode ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-muted"
+                    )}
+                  >
+                    <div>
+                      <p className="text-[14px] font-bold">{label}</p>
+                      <p className={cn("text-[12px]", canvasMode === mode ? "text-primary-foreground/80" : "text-muted-foreground")}>{desc}</p>
+                    </div>
+                    {canvasMode === mode && <CheckCircle2 className="h-5 w-5 shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 

@@ -16,6 +16,7 @@ import { HomeFilterPills, type HomeFilter } from "@/components/home/HomeFilterPi
 import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 import { StartListening } from "@/components/home/StartListening";
+import { PodcastRow } from "@/components/home/PodcastRow";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -183,10 +184,11 @@ export default function Home() {
         </div>
         <p className="px-1 text-[13px] font-medium leading-[18px] text-muted-foreground">Daily mixes, artist radios, and new releases curated for your taste.</p>
         <QuickAccessGrid />
-        <StartListening onPlay={handlePlay} />
         {visibleSections.map((section, i) => (
-          <div key={section.id} className="space-y-4">
+          <div key={section.id} className="space-y-7">
+            {i === 1 && <StartListening onPlay={handlePlay} />}
             <HomeSectionRow section={section} onPlay={handlePlay} />
+            {i === 4 && <PodcastRow />}
           </div>
         ))}
         {visibleSections.length === 0 && (
