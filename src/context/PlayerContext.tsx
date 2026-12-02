@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, ReactNode } from "react";
 import { Track } from "@/data/mockData";
 import { unlockMediaPlayback } from "@/lib/mediaUnlock";
-import { recordListen } from "@/hooks/useListeningHistory";
+import { recordListen, recordListeningOutcome } from "@/hooks/useListeningHistory";
 import {
   buildRadioQueue,
   expandRadioQueue,
@@ -80,6 +80,7 @@ function dedupeTracks(tracks: Track[]): Track[] {
 
 function recordAdvancedTrack(track: Track) {
   recordListen(track);
+  recordListeningOutcome(track, "play");
   markPlayed(track);
 }
 
@@ -135,8 +136,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .then((queue) => {
         if (queue.length < 2 || token !== discoveryToken.current) return;
         setState((p) => {
-          if (p.currentTrack?.id !== track.id) return p; // user moved on
-          return { ...p, queue: dedupeTracks(queue) };
+          if (p.currentTrack?.id !== track.id) return p;
+          const retained = p.queue.filter((item, index) => index < 12 && item.id !== track.id);
+          const fresh = queue.filter((item) => item.id !== track.id && !retained.some((existing) => existing.id === item.id));
+          const merged: Track[] = [track];
+          for (let i = 0; i < Math.max(retained.length, fresh.length); i++) {
+            if (i < fresh.length) merged.push(fresh[i]);
+            if (i < retained.length) merged.push(retained[i]);
+          }
+          return { ...p, queue: dedupeTracks(merged).slice(0, 100) };
         });
       })
       .catch(() => {});
@@ -387,11 +395,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setProgress = useCallback((currentTime: number, duration: number) => {
-    setState((prev) => ({
-      ...prev,
-      progress: duration > 0 ? currentTime / duration : 0,
-      duration,
-    }));
+    setState((prev) => {
+      const progress = duration > 0 ? currentTime / duration : 0;
+      if (progress >= 0.95 && prev.currentTrack) {
+        recordListeningOutcome(prev.currentTrack, "complete");
+      }
+      return { ...prev, progress, duration };
+    });
   }, []);
 
   const toggleShuffle = useCallback(() => {

@@ -46,7 +46,7 @@ export default function NowPlaying() {
   const [downloadPercent, setDownloadPercent] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
-  type CanvasMode = "cover" | "metadata" | "video";
+  type CanvasMode = "cover" | "metadata" | "animated" | "video";
   const [canvasMode, setCanvasMode] = useState<CanvasMode>(() => {
     return (localStorage.getItem("routenet_canvas_mode") as CanvasMode) || "cover";
   });
@@ -312,6 +312,32 @@ export default function NowPlaying() {
                 </div>
               </motion.div>
             </div>
+          ) : canvasMode === "animated" ? (
+            <motion.div
+              key="animated-view"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="relative aspect-square w-full max-w-[min(84vw,42dvh)] overflow-hidden rounded-2xl bg-black shadow-2xl"
+            >
+              {display.artwork ? (
+                <motion.img
+                  src={display.artwork}
+                  alt={display.title}
+                  className="h-full w-full object-cover"
+                  animate={{ scale: [1.05, 1.18, 1.05], x: [0, 8, -8, 0], y: [0, -5, 5, 0] }}
+                  transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+                />
+              ) : null}
+              <motion.div
+                className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                animate={{ x: ["-160%", "420%"] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-5 text-left">
+                <h2 className="line-clamp-2 text-[20px] font-extrabold text-white">{display.title}</h2>
+                <p className="mt-1 text-[14px] font-semibold text-white/80">{display.artist}</p>
+              </div>
+            </motion.div>
           ) : (
             <motion.div
               key="cover-view"
@@ -466,8 +492,9 @@ export default function NowPlaying() {
               <h3 className="mb-3 text-[17px] font-bold text-foreground">Canvas Display Mode</h3>
               <div className="grid gap-2">
                 {[
-                  { mode: "cover" as const, label: "Cover Art", desc: "Display standard album artwork" },
-                  { mode: "metadata" as const, label: "Metadata", desc: "Display detailed track and album information" },
+                  { mode: "cover" as const, label: "Normal", desc: "Display standard album artwork" },
+                  { mode: "metadata" as const, label: "Artwork Canvas", desc: "Artwork as a full-bleed blurred background" },
+                  { mode: "animated" as const, label: "Animated Canvas", desc: "Zoom, drift, bass, light, and wave effects" },
                   { mode: "video" as const, label: "Video", desc: "Display synced background video canvas" },
                 ].map(({ mode, label, desc }) => (
                   <button

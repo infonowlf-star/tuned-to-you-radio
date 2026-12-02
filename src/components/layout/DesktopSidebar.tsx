@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Home, Search, Library, Radio, Heart, Clock3, Plus, Music2 } from "lucide-react";
+import { Home, Search, Library, Radio, Heart, Clock3, User, Music2 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AppLogo } from "@/components/brand/AppLogo";
 import { Button } from "@/components/ui/button";
@@ -54,16 +54,16 @@ export function DesktopSidebar() {
       <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg bg-background-elevated px-2 pb-6 pt-3">
         <div className="mb-3 flex items-center justify-between px-2">
           <NavLink to="/library" className="flex items-center gap-3 text-[15px] font-bold text-foreground"><Library className="h-6 w-6" /> Your Library</NavLink>
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-secondary" onClick={() => navigate("/create-playlist")} aria-label="Create playlist">
-            <Plus className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-secondary" onClick={() => navigate("/profile")} aria-label="Open profile">
+            <User className="h-4 w-4" />
           </Button>
         </div>
         {playlists.length === 0 && liked.length === 0 && albums.length === 0 && (
           <div className="mb-4 space-y-4 px-1">
             <div className="rounded-lg bg-muted/50 px-5 py-4">
-              <p className="text-[15px] font-bold text-foreground">Create your first playlist</p>
+              <p className="text-[15px] font-bold text-foreground">Your Profile</p>
               <p className="mt-1 text-[13px] text-foreground/90">It's easy, we'll help you</p>
-              <button onClick={() => navigate("/create-playlist")} className="mt-5 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-bold text-background transition-transform hover:scale-105">Create playlist</button>
+              <button onClick={() => navigate("/profile")} className="mt-5 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-bold text-background transition-transform hover:scale-105">Open profile</button>
             </div>
             <div className="rounded-lg bg-muted/50 px-5 py-4">
               <p className="text-[15px] font-bold text-foreground">Let's find some podcasts to follow</p>

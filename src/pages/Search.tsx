@@ -483,7 +483,7 @@ export default function Search() {
     if (activeFilter === 'artists') return e.type === 'artist';
     if (activeFilter === 'albums') return e.type === 'album';
     if (activeFilter === 'youtube') return e.type === 'track' && String((e.item as any).id).startsWith('yt-');
-    if (activeFilter === 'deezer') return e.type === 'artist' || (e.type === 'track' && !String((e.item as any).id).startsWith('yt-'));
+    if (activeFilter === 'deezer') return e.type === 'track' && !String((e.item as any).id).startsWith('yt-');
     if (activeFilter === 'unreleased') return e.type === 'track' && /unreleased|leak|snippet|demo|freestyle/i.test((e.item as any).title || '');
     if (activeFilter === 'remixes') return e.type === 'track' && /remix|sped up|slowed|edit|mix\b/i.test((e.item as any).title || '');
     if (activeFilter === 'playlists') return e.type === 'playlist';

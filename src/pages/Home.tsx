@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 import { StartListening } from "@/components/home/StartListening";
 import { PodcastRow } from "@/components/home/PodcastRow";
+import { JumpBackIn } from "@/components/discover/JumpBackIn";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -167,7 +168,10 @@ export default function Home() {
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
       <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /></div>
-      <div className="hidden lg:block"><SpotifyDesktopHome sections={sections} onPlay={handlePlay} /></div>
+      <div className="hidden lg:block">
+        <div className="px-8 pt-4"><JumpBackIn onPlay={handlePlay} /></div>
+        <SpotifyDesktopHome sections={sections} onPlay={handlePlay} />
+      </div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">
           <div className="flex items-center justify-between gap-3">
@@ -187,6 +191,7 @@ export default function Home() {
         {visibleSections.map((section, i) => (
           <div key={section.id} className="space-y-7">
             {i === 1 && <StartListening onPlay={handlePlay} />}
+            {i === 2 && <JumpBackIn onPlay={handlePlay} />}
             <HomeSectionRow section={section} onPlay={handlePlay} />
             {i === 4 && <PodcastRow />}
           </div>

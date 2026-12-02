@@ -73,7 +73,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       const songs = data.songs;
       const groups: Track[][] = [];
       for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));
-      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : /inspired/i.test(section.title) ? "INSPIRED" : "MIX";
+      const badge = /radio/i.test(section.title) ? "RADIO" : /featured/i.test(section.title) ? "FEATURED" : /inspired/i.test(section.title) ? "INSPIRED" : /genre/i.test(section.title) ? "RADIO" : "MIX";
       return groups.map((g, i) => {
         const names = [...new Set(g.map((t) => t.artist))];
         return (

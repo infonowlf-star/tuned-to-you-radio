@@ -354,7 +354,14 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
   const artists = taste(input.followedArtists);
   const genres = input.followedGenres;
   const top = artists[0] || "";
-  const country = (typeof navigator !== "undefined" && navigator.language?.split("-")[1]) || "US";
+  const getSavedCountry = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("onboarding") || "{}");
+      return typeof saved.country === "string" ? saved.country : "";
+    } catch { return ""; }
+  };
+  const countryName = getSavedCountry();
+  const countryCode = countryName === "United Kingdom" ? "GB" : countryName === "United States" ? "US" : countryName === "Nigeria" ? "NG" : countryName === "Ghana" ? "GH" : countryName === "Kenya" ? "KE" : countryName === "South Africa" ? "ZA" : countryName === "Canada" ? "CA" : countryName === "Australia" ? "AU" : countryName === "Brazil" ? "BR" : countryName === "France" ? "FR" : countryName === "Germany" ? "DE" : countryName === "India" ? "IN" : countryName === "Japan" ? "JP" : countryName === "Mexico" ? "MX" : countryName === "Philippines" ? "PH" : countryName === "Jamaica" ? "JM" : ((typeof navigator !== "undefined" && navigator.language?.split("-")[1]) || "US");
 
   return pool<SectionDescriptor | null>([
     { id: "dz-daily-flow", title: "Your Daily Flow", subtitle: "An endless station built around your taste", kind: "songs",
@@ -412,7 +419,7 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
 
     // Charts
     { id: "dz-global-chart", title: "Global Chart", subtitle: "Top 25 worldwide", kind: "songs", load: globalChartRow(25) },
-    { id: "dz-regional-chart", title: "Charting Near You", kind: "songs", load: regionalChartRow(country, 20) },
+    { id: "dz-regional-chart", title: countryName ? `Local Heroes • ${countryName}` : "Local Heroes", subtitle: "Popular music from your country", kind: "songs", load: regionalChartRow(countryCode, 20) },
     { id: "dz-global-list", title: "Worldwide Top Songs", kind: "songlist", load: globalChartRow(16) },
   ]) as SectionDescriptor[];
 }
@@ -474,7 +481,10 @@ function globalSections(input: FeedInput): SectionDescriptor[] {
 
     // ---- Moods (song rows — no YouTube playlists on the homepage) ----
     { id: "mix-late-night", title: "Late Night", kind: "songs", load: songs(q("late night songs"), 15) },
-    { id: "mix-workout", title: "Workout", kind: "songs", load: songs(q("workout motivational energy rap dance"), 20) },
+    { id: "mix-workout", title: "Workout • Rap", kind: "songs", load: songs("rap workout gym motivation", 20) },
+    { id: "mix-workout-pop", title: "Workout • Pop", kind: "songs", load: songs("pop workout dance cardio energy", 20) },
+    { id: "mix-workout-afrobeats", title: "Workout • Afrobeats", kind: "songs", load: songs("afrobeats workout amapiano gym energy", 20) },
+    g1 ? { id: "mix-workout-genre", title: `Workout • ${g1}`, kind: "songs", load: songs(`${g1} workout motivation gym`, 20) } : null,
     { id: "mix-focus", title: "Motivational Flow", kind: "songs", load: songs(q("motivational rap workout focus"), 20) },
     { id: "mix-chill", title: "Chill & Unwind", kind: "songs", load: songs(q("chill r&b lo-fi acoustic unwind"), 20) },
     { id: "mix-party", title: "Party Mixes", kind: "songs", load: songs(q("party songs"), 15) },
