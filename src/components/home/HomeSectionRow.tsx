@@ -65,7 +65,6 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   // of padding itself with generic data.
   // Hook must run before any early return — returning first broke React's
   // hook order and crashed the page when rows loaded during fast scrolls.
-  if (state === "empty") return null;
   const items = (() => {
     if (!data) return null;
     // Radio, Top Picks, Featured and Made For You use the pastel 3-photo cards.
@@ -160,7 +159,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   const featuredArtistImage = data?.songs?.[0]?.artwork || data?.artists?.[0]?.picture;
 
   return (
-    <section ref={ref} className="space-y-3">
+    <section ref={ref} className="min-h-[180px] space-y-3">
       <div className="flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <h2 className="truncate text-[22px] font-bold leading-tight tracking-tight text-foreground sm:text-[24px]">{data?.title || section.title}</h2>

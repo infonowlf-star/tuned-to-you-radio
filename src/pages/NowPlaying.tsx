@@ -289,16 +289,16 @@ export default function NowPlaying() {
             <div className="relative flex h-full w-full items-center justify-center">
               <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
                 {display.artwork ? (
-                  <img src={display.artwork} alt="" className="h-full w-full scale-110 object-cover blur-2xl opacity-40 transition-opacity duration-700" />
+                  <img src={display.artwork} alt="" className="h-full w-full scale-110 object-cover blur-3xl opacity-50 transition-opacity duration-700" />
                 ) : null}
-                <div className="absolute inset-0 bg-background/60" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/35 to-background/55" />
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/55" />
               </div>
               <motion.div
                 key="metadata-view"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="relative z-10 flex aspect-square w-full max-w-[min(84vw,42dvh)] flex-col justify-center rounded-2xl border border-border/40 bg-card/65 p-6 text-left shadow-xl backdrop-blur-md"
+                className="relative z-10 flex aspect-square w-full max-w-[min(84vw,42dvh)] flex-col justify-center rounded-2xl border border-white/10 bg-black/60 p-6 text-left shadow-2xl backdrop-blur-md"
               >
                 <span className="w-fit rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
                   Track Info
