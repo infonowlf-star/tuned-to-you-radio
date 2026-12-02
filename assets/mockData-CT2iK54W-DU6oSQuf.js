@@ -1,0 +1,1 @@
+const n=t=>{if(!t||t<=0)return"0:00";const r=Math.floor(t/3600),o=Math.floor(t%3600/60),a=Math.floor(t%60);return r>0?`${r}:${o.toString().padStart(2,"0")}:${a.toString().padStart(2,"0")}`:`${o}:${a.toString().padStart(2,"0")}`};export{n};

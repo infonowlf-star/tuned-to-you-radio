@@ -56,7 +56,6 @@ export function registerAppPwa() {
 
   const shouldRefuseRegistration =
     !import.meta.env.PROD ||
-    isGithubPages() ||
     isInIframe() ||
     isPreviewHost(window.location.hostname) ||
     new URLSearchParams(window.location.search).get("sw") === "off";
