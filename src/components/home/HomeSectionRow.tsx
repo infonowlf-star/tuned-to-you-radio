@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import type { SectionDescriptor, SectionResult } from "@/services/homeFeedEngine";
 import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
-import { cardStylePref } from "@/hooks/useUiPrefs";
 import { PastelMixCard, pickVariant } from "./PastelMixCard";
 import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
 import { getAlbumTracks, transformTrack } from "@/services/deezer";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
+import { ThisIsCard } from "@/components/home/cards/ThisIsCard";
+import { DiscoverWeeklyCard } from "@/components/home/cards/DiscoverWeeklyCard";
 
 interface Props {
   section: SectionDescriptor;
@@ -64,10 +65,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   // of padding itself with generic data.
   // Hook must run before any early return — returning first broke React's
   // hook order and crashed the page when rows loaded during fast scrolls.
-  const cardStyle = cardStylePref.use();
   if (state === "empty") return null;
-
-  const spotify = cardStyle === "spotify" && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
   const items = (() => {
     if (!data) return null;
     // Radio, Top Picks, Featured and Made For You use the pastel 3-photo cards.
@@ -87,24 +85,15 @@ export function HomeSectionRow({ section, onPlay }: Props) {
         );
       });
     }
-    if (spotify) {
-      if (section.kind === "videos" && data.videos?.length) {
-        const src = data.videos.slice(0, 20).map((x) => ({ id: `yt-${x.videoId}`, title: x.title, artist: x.artist, album: "", artwork: x.thumbnail, duration: x.duration || 0, youtubeId: x.videoId } as Track));
-        return src.map((t) => <SongCard key={t.id} track={t} onClick={() => onPlay(t, src)} />);
-      }
-    }
     if (section.kind === "videos" && data.videos?.length) {
-      const vids = data.videos.slice(0, 12);
+      const vids = data.videos.slice(0, 6);
       const asTrack = (x: typeof vids[number]): Track => ({
         id: `yt-${x.videoId}`, title: x.title, artist: x.artist, album: "",
         artwork: x.thumbnail, duration: x.duration || 0, youtubeId: x.videoId,
       } as Track);
       const source = vids.map(asTrack);
-      // Four videos stacked per column so the row matches the song lists.
-      const columns: typeof vids[] = [];
-      for (let i = 0; i < vids.length; i += 4) columns.push(vids.slice(i, i + 4));
+      const columns = [vids.slice(0, 3), vids.slice(3, 5), vids.slice(5, 6)].filter((column) => column.length);
       return columns.map((col, ci) => (
-
         <VideoListColumn key={`vcol-${ci}`}>
           {col.map((v) => (
             <MusicVideoListItem key={v.id} video={v} onClick={() => onPlay(asTrack(v), source)} />
@@ -120,9 +109,14 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       /:(radio|inspired)$/.test(section.id) ||
       /(radio|inspired by)/i.test(section.title);
     if (listLike && data.songs?.length) {
-      const songs = data.songs.slice(0, 16);
-      const columns: Track[][] = [];
-      for (let i = 0; i < songs.length; i += 4) columns.push(songs.slice(i, i + 4));
+      const inspiredBy = /:inspired$/.test(section.id) || /inspired by/i.test(section.title);
+      const songs = data.songs.slice(0, inspiredBy ? 6 : 16);
+      const columns: Track[][] = inspiredBy
+        ? [songs.slice(0, 3), songs.slice(3, 5), songs.slice(5, 6)].filter((column) => column.length)
+        : [];
+      if (!inspiredBy) {
+        for (let i = 0; i < songs.length; i += 4) columns.push(songs.slice(i, i + 4));
+      }
       return columns.map((col, ci) => (
         <SongListColumn key={`col-${ci}`}>
           {col.map((t) => (
@@ -162,6 +156,8 @@ export function HomeSectionRow({ section, onPlay }: Props) {
             : /made for you|daily mix/i.test(section.title) ? "Favorites, deep cuts, and new discoveries picked for you."
               : "Picked from the artists and sounds you keep coming back to."
   );
+  const featuredArtistName = data?.songs?.[0]?.artist || data?.artists?.[0]?.name;
+  const featuredArtistImage = data?.songs?.[0]?.artwork || data?.artists?.[0]?.picture;
 
   return (
     <section ref={ref} className="space-y-3">
@@ -172,7 +168,38 @@ export function HomeSectionRow({ section, onPlay }: Props) {
         </div>
       </div>
       <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-0.5 scrollbar-hide snap-x snap-mandatory lg:-mx-2 lg:px-2">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-4">
+          {(section.kind === "playlists" || /(made for you|playlists|top picks)/i.test(section.title)) && featuredArtistName ? (
+            <ThisIsCard
+              artistName={featuredArtistName}
+              artistImage={featuredArtistImage}
+              onPlayTracks={(tracks) => {
+                const first = tracks[0];
+                if (first) onPlay(first, tracks);
+              }}
+            />
+          ) : null}
+          {/(fresh discoveries|new releases|weekly)/i.test(section.title) ? (
+            <DiscoverWeeklyCard
+              title="Release Radar"
+              subtitle="Catch recent singles and albums from artists in your rotation."
+              onPlay={async () => {
+                if (data?.songs?.length) {
+                  onPlay(data.songs[0], data.songs);
+                  return;
+                }
+                const album = data?.albums?.[0];
+                if (!album) return;
+                const rows = await getAlbumTracks(String(album.id).replace("deezer-", "")).catch(() => []);
+                const tracks = (rows as any[]).map((row) => {
+                  const track = transformTrack(row);
+                  return { ...track, album: album.title, artwork: album.cover || track.artwork } as Track;
+                });
+                const first = tracks[0];
+                if (first) onPlay(first, tracks);
+              }}
+            />
+          ) : null}
           {items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
             section.kind === "videos" ? <VideoSkeleton key={i} />
               : section.kind === "songlist" ? <ListSkeleton key={i} />

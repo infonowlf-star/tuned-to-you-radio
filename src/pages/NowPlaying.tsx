@@ -286,23 +286,32 @@ export default function NowPlaying() {
               <PhoneLyricLine title={currentTrack.title} artist={currentTrack.artist} currentTime={currentTime} onOpen={() => navigate("/lyrics")} />
             </div>
           ) : canvasMode === "metadata" ? (
-            <motion.div
-              key="metadata-view"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col justify-center rounded-2xl bg-card/60 border border-border/40 p-6 text-left w-full max-w-[min(82vw,40dvh)] aspect-square shadow-xl"
-            >
-              <span className="rounded-full bg-primary/20 text-primary w-fit px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">
-                Track Info
-              </span>
-              <h2 className="mt-3 text-[19px] font-extrabold text-foreground line-clamp-2">{display.title}</h2>
-              <p className="mt-1 text-[14px] font-semibold text-foreground/80">{display.artist}</p>
-              <div className="mt-4 space-y-1.5 border-t border-border/30 pt-3 text-[12px] text-muted-foreground">
-                <p><span className="text-foreground/70 font-medium">Album:</span> {display.album || "Single"}</p>
-                <p><span className="text-foreground/70 font-medium">Duration:</span> {formatTime(actualDuration)}</p>
-                <p><span className="text-foreground/70 font-medium">Quality:</span> 320 kbps Lossless</p>
+            <div className="relative flex h-full w-full items-center justify-center">
+              <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+                {display.artwork ? (
+                  <img src={display.artwork} alt="" className="h-full w-full scale-110 object-cover blur-2xl opacity-40 transition-opacity duration-700" />
+                ) : null}
+                <div className="absolute inset-0 bg-background/60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/35 to-background/55" />
               </div>
-            </motion.div>
+              <motion.div
+                key="metadata-view"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="relative z-10 flex aspect-square w-full max-w-[min(84vw,42dvh)] flex-col justify-center rounded-2xl border border-border/40 bg-card/65 p-6 text-left shadow-xl backdrop-blur-md"
+              >
+                <span className="w-fit rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
+                  Track Info
+                </span>
+                <h2 className="mt-3 line-clamp-2 text-[19px] font-extrabold text-foreground">{display.title}</h2>
+                <p className="mt-1 text-[14px] font-semibold text-foreground/80">{display.artist}</p>
+                <div className="mt-4 space-y-1.5 border-t border-border/30 pt-3 text-[12px] text-muted-foreground">
+                  <p><span className="font-medium text-foreground/70">Album:</span> {display.album || "Single"}</p>
+                  <p><span className="font-medium text-foreground/70">Duration:</span> {formatTime(actualDuration)}</p>
+                  <p><span className="font-medium text-foreground/70">Quality:</span> 320 kbps Lossless</p>
+                </div>
+              </motion.div>
+            </div>
           ) : (
             <motion.div
               key="cover-view"

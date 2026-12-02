@@ -475,7 +475,7 @@ function globalSections(input: FeedInput): SectionDescriptor[] {
     // ---- Moods (song rows — no YouTube playlists on the homepage) ----
     { id: "mix-late-night", title: "Late Night", kind: "songs", load: songs(q("late night songs"), 15) },
     { id: "mix-workout", title: "Workout", kind: "songs", load: songs(q("workout songs"), 15) },
-    { id: "mix-focus", title: "Focus Flow", kind: "songs", load: songs(q("focus songs"), 15) },
+    { id: "mix-focus", title: "Motivational Flow", kind: "songs", load: songs(q("motivational flow motivation focus songs"), 20) },
     { id: "mix-chill", title: "Chill & Unwind", kind: "songs", load: songs(q("chill songs"), 15) },
     { id: "mix-party", title: "Party Mixes", kind: "songs", load: songs(q("party songs"), 15) },
     { id: "mix-weekend", title: "Weekend Vibes", kind: "songs", load: songs(q("weekend songs"), 15) },
@@ -689,14 +689,14 @@ function deezerPlaylistSections(input: FeedInput): SectionDescriptor[] {
   return [
     { id: "dzpl-editorial", title: "Your top mixes", subtitle: "", kind: "playlists",
       load: deezerPlaylistRow("deezer editorial hits", 0, 20) },
-    { id: "dzpl-charts", title: "Popular playlists", subtitle: "What the world is streaming", kind: "playlists",
-      load: deezerPlaylistRow("top charts playlist", 0, 20) },
+    { id: "dzpl-charts", title: "Top Charts", subtitle: "What the world is streaming", kind: "songs",
+      load: songs(q("top charts songs"), 20) },
     { id: "dzpl-genre", title: g1 ? `${g1} Playlists` : "Playlists For Your Taste", kind: "playlists",
       load: deezerPlaylistRow(`${g1 || "popular"} playlist`, g[0]?.id ?? 0, 20) },
-    { id: "dzpl-mood", title: "Mood", subtitle: "Chill, focus, party — pick a feeling", kind: "playlists",
-      load: deezerPlaylistRow(`${g2 ? g2 + " " : ""}mood playlist`, null, 20) },
-    { id: "dzpl-workout", title: "Workout", subtitle: "Workout and energy boosters", kind: "playlists",
-      load: deezerPlaylistRow("workout energy playlist", null, 20) },
+    { id: "dzpl-mood", title: "Chill & Unwind", subtitle: "Slow beats and relaxed cuts", kind: "songs",
+      load: songs(q(`${g2 ? g2 + " " : ""}chill unwind songs`), 20) },
+    { id: "dzpl-workout", title: "Workout", subtitle: "Workout and energy boosters", kind: "songs",
+      load: songs(q("workout motivation songs"), 20) },
   ] as SectionDescriptor[];
 }
 
