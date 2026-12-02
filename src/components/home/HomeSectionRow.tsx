@@ -199,7 +199,11 @@ export function HomeSectionRow({ section, onPlay }: Props) {
               }}
             />
           ) : null}
-          {items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
+          {state === "empty" ? (
+            <p className="flex h-[140px] w-full items-center px-1 text-[13px] font-medium text-muted-foreground">
+              No items available right now.
+            </p>
+          ) : items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
             section.kind === "videos" ? <VideoSkeleton key={i} />
               : section.kind === "songlist" ? <ListSkeleton key={i} />
               : <CardSkeleton key={i} round={isArtistKind} />)}

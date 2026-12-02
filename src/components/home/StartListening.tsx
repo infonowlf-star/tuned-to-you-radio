@@ -3,7 +3,7 @@ import { MoreVertical } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { getTopSignalArtists } from "@/services/tasteEvents";
 import { getListeningHistory } from "@/hooks/useListeningHistory";
-import { resolveArtistId, getArtistTopTracks, transformTrack } from "@/services/deezer";
+import { resolveArtistId, getArtistTopTracks, getChart, transformTrack } from "@/services/deezer";
 
 /** "Start listening" — swipeable columns of 3, 2 and 1 song rows. */
 export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[]) => void }) {
@@ -23,12 +23,28 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
       }
       const seen = new Set<string>();
       out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      if (out.length < 3) {
+        const chart = await getChart(20).catch(() => []);
+        out.push(...(chart as any[]).slice(0, 6).map(transformTrack) as Track[]);
+      }
+      const finalSeen = new Set<string>();
+      out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (finalSeen.has(k)) return false; finalSeen.add(k); return true; });
       if (!off) setSongs(out.slice(0, 6));
     })();
     return () => { off = true; };
   }, []);
 
-  if (songs.length < 3) return null;
+  if (songs.length === 0) {
+    return (
+      <section className="min-h-[150px] space-y-2">
+        <div>
+          <p className="text-[13px] text-muted-foreground">Jump into a session based on your tastes</p>
+          <h2 className="text-[22px] font-bold leading-tight tracking-tight text-foreground">Start listening</h2>
+        </div>
+        <div className="flex h-20 items-center text-[13px] font-medium text-muted-foreground">Popular tracks are loading.</div>
+      </section>
+    );
+  }
   const columns = [songs.slice(0, 3), songs.slice(3, 5), songs.slice(5, 6)].filter((c) => c.length);
 
   return (
