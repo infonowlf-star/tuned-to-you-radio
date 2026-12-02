@@ -3,7 +3,7 @@ import { MoreVertical } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { getTopSignalArtists } from "@/services/tasteEvents";
 import { getListeningHistory } from "@/hooks/useListeningHistory";
-import { resolveArtistId, getArtistTopTracks, getChart, transformTrack } from "@/services/deezer";
+import { resolveArtistId, getArtistTopTracks, getChart, searchTracks, transformTrack } from "@/services/deezer";
 
 /** "Start listening" — swipeable columns of 3, 2 and 1 song rows. */
 export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[]) => void }) {
@@ -12,7 +12,15 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
   useEffect(() => {
     let off = false;
     (async () => {
-      const artists = Array.from(new Set([...getTopSignalArtists(4), ...getListeningHistory().map((t) => t.artist)])).filter(Boolean).slice(0, 6);
+      let onboarding: any = {};
+      try { onboarding = JSON.parse(localStorage.getItem("onboarding") || "{}"); } catch {}
+      const onboardingArtists = (onboarding.artists || []).map((artist: any) => typeof artist === "string" ? artist : artist?.name).filter(Boolean);
+      const onboardingGenres = (onboarding.genres || []).map((genre: any) => typeof genre === "string" ? genre : genre?.name).filter(Boolean);
+      const artists = Array.from(new Set([
+        ...onboardingArtists,
+        ...getTopSignalArtists(4),
+        ...getListeningHistory().map((track) => track.artist),
+      ])).filter(Boolean).slice(0, 6);
       let out: Track[] = [];
       for (const name of artists) {
         if (out.length >= 9) break;
@@ -23,6 +31,14 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
       }
       const seen = new Set<string>();
       out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      if (out.length < 6) {
+        const seedQueries = [...onboardingGenres.slice(0, 3).map((genre) => `${genre} hits`), "popular top hits"];
+        for (const query of seedQueries) {
+          if (out.length >= 6) break;
+          const rows = await searchTracks(query, 8).catch(() => []);
+          out.push(...rows.slice(0, 4).map(transformTrack) as Track[]);
+        }
+      }
       if (out.length < 3) {
         const chart = await getChart(20).catch(() => []);
         out.push(...(chart as any[]).slice(0, 6).map(transformTrack) as Track[]);

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 import { StartListening } from "@/components/home/StartListening";
 import { PodcastRow } from "@/components/home/PodcastRow";
+import { DesktopFeedRow } from "@/components/home/DesktopFeedRow";
 import { JumpBackIn } from "@/components/discover/JumpBackIn";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -169,8 +170,15 @@ export default function Home() {
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
       <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /></div>
       <div className="hidden lg:block">
-        <div className="px-8 pt-4"><JumpBackIn onPlay={handlePlay} /></div>
-        <SpotifyDesktopHome sections={sections} onPlay={handlePlay} />
+        <div className="px-8 pt-4">
+          {sections[0] && <DesktopFeedRow section={sections[0]} onPlay={handlePlay} />}
+          <StartListening onPlay={handlePlay} />
+          {sections[1] && <DesktopFeedRow section={sections[1]} onPlay={handlePlay} />}
+          {sections[2] && <DesktopFeedRow section={sections[2]} onPlay={handlePlay} />}
+          <JumpBackIn onPlay={handlePlay} />
+          {sections[3] && <DesktopFeedRow section={sections[3]} onPlay={handlePlay} />}
+        </div>
+        <SpotifyDesktopHome sections={sections.slice(4)} onPlay={handlePlay} />
       </div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">
@@ -188,10 +196,14 @@ export default function Home() {
         </div>
         <p className="px-1 text-[13px] font-medium leading-[18px] text-muted-foreground">Daily mixes, artist radios, and new releases curated for your taste.</p>
         <QuickAccessGrid />
-        {visibleSections.map((section, i) => (
+        {visibleSections[0] && <HomeSectionRow section={visibleSections[0]} onPlay={handlePlay} />}
+        <StartListening onPlay={handlePlay} />
+        {visibleSections[1] && <HomeSectionRow section={visibleSections[1]} onPlay={handlePlay} />}
+        {visibleSections[2] && <HomeSectionRow section={visibleSections[2]} onPlay={handlePlay} />}
+        <JumpBackIn onPlay={handlePlay} />
+        {visibleSections[3] && <HomeSectionRow section={visibleSections[3]} onPlay={handlePlay} />}
+        {visibleSections.slice(4).map((section, i) => (
           <div key={section.id} className="space-y-7">
-            {i === 1 && <StartListening onPlay={handlePlay} />}
-            {i === 2 && <JumpBackIn onPlay={handlePlay} />}
             <HomeSectionRow section={section} onPlay={handlePlay} />
             {i === 4 && <PodcastRow />}
           </div>
