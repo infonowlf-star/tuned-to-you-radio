@@ -16,7 +16,7 @@ import {
   getChart, getEditorialReleases, searchAlbums, searchArtists,
   getArtistRelated, getArtistTopTracks, getArtistRadio, getGenreTracks,
   getGenreChartAlbums, getGenreChartPlaylists, getGenreChartArtists,
-  getGenreReleases, getEditorialSelection, getLocalChart, searchPlaylists, searchTracks,
+  getGenreReleases, getEditorialSelection, getLocalChart, searchPlaylists,
   resolveArtistId,
   transformAlbum, transformArtist, transformTrack, transformPlaylist,
 } from "@/services/deezer";
@@ -56,28 +56,14 @@ async function withDeezer(list: Track[]): Promise<Track[]> {
 }
 
 // -------- Loaders (YouTube playback + Deezer metadata) --------
-const songs = (q: string, limit = 20) => async (): Promise<SectionResult> => {
-  const deezerRows = await searchTracks(q, limit).catch(() => []);
-  if (deezerRows.length) return { songs: deezerRows.map(deezerTrack).slice(0, limit) };
-  return { songs: await withDeezer(await ytSongs(q, limit).catch(() => [])) };
-};
+const songs = (q: string, limit = 20) => async (): Promise<SectionResult> => ({ songs: await withDeezer(await ytSongs(q, limit)) });
 const trending = (limit = 20) => async (): Promise<SectionResult> => {
-  const chart = await getChart(limit).catch(() => []);
-  if (chart.length) return { songs: chart.map(deezerTrack).slice(0, limit) };
-  const rows = await searchTracks(`trending music ${YEAR}`, limit).catch(() => []);
-  return { songs: rows.map(deezerTrack).slice(0, limit) };
+  const list = await ytTrendingSongs(limit);
+  return { songs: await withDeezer(list.length ? list : await ytSongs(`trending music ${YEAR}`, limit)) };
 };
 const albums = (q: string, limit = 20) => async (): Promise<SectionResult> => ({
   albums: (await searchAlbums(q, limit)).map(transformAlbum),
 });
-const genreTracks = async (genre: string, limit = 20) => {
-  const rows = await searchTracks(`${genre} popular songs`, limit).catch(() => []);
-  return rows.length ? rows : await getChart(limit).catch(() => []);
-};
-const genreAlbums = async (genre: string, limit = 20) => {
-  const rows = await searchAlbums(`${genre} new albums`, limit).catch(() => []);
-  return rows.length ? rows : await getEditorialReleases(limit).catch(() => []);
-};
 const artists = (q: string, limit = 20) => async (): Promise<SectionResult> => ({
   artists: (await searchArtists(q, limit)).map(transformArtist),
 });
@@ -88,8 +74,7 @@ const deezerTrack = (t: any): Track => {
   const d = transformTrack(t);
   return {
     id: d.id, title: d.title, artist: d.artist, album: d.album,
-    artwork: d.artwork, duration: d.duration, preview: d.preview,
-    streams: d.streams, releaseDate: d.releaseDate,
+    artwork: d.artwork, duration: d.duration,
   } as Track;
 };
 const deezerChart = (limit = 25) => async (): Promise<SectionResult> => ({
@@ -98,19 +83,6 @@ const deezerChart = (limit = 25) => async (): Promise<SectionResult> => ({
 const deezerReleases = (limit = 20) => async (): Promise<SectionResult> => ({
   albums: (await getEditorialReleases(limit)).map(transformAlbum),
 });
-
-const freshDiscoveries = (genres: { name: string }[], artists: string[], limit = 20) =>
-  async (): Promise<SectionResult> => {
-    const seed = genres[0]?.name || artists[0] || "new music";
-    const [tracks, releases] = await Promise.all([
-      searchTracks(`${seed} new popular songs`, limit).catch(() => []),
-      searchAlbums(`${seed} new releases`, Math.ceil(limit / 2)).catch(() => []),
-    ]);
-    return {
-      songs: (tracks.length ? tracks : await getChart(limit).catch(() => [])).map(deezerTrack).slice(0, limit),
-      albums: (releases.length ? releases : await getEditorialReleases(Math.ceil(limit / 2)).catch(() => [])).map(transformAlbum),
-    };
-  };
 
 /* ------------------------------------------------------------------ */
 /* Personalization helpers                                             */
@@ -180,7 +152,7 @@ const dailyFlow = (artists: string[], genres: { id: number | string }[], limit =
     const seeds = artists.slice(0, 3);
     const ids = (await Promise.all(seeds.map(resolveArtistId))).filter(Boolean) as number[];
     const radios = await Promise.all(ids.map((id) => getArtistRadio(id, 15)));
-    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => genreTracks(g.name, 15)));
+    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => getGenreTracks(Number(g.id), 15)));
     const merged = roundRobin([...radios, ...genreLists], limit + 10);
     return songsOrChart(merged, limit, true);
   };
@@ -198,14 +170,9 @@ const topPicks = (artists: string[], genres: { id: number | string }[], limit = 
     const relatedIds = related.map((a: any) => a?.id).filter(Boolean).slice(0, 5) as number[];
     const relatedTops = await Promise.all(relatedIds.map((id) => getArtistTopTracks(id, 4)));
     const merged = roundRobin([...tops, ...relatedTops], limit + 8);
-    if (merged.length >= 6) {
-      const [albums, playlists] = await Promise.all([getEditorialReleases(8), searchPlaylists(artists[0] || "popular", 8)]);
-      return { songs: await withDeezer(dedupeTracks(merged.map(deezerTrack)).slice(0, limit)), albums: albums.map(transformAlbum), playlists: playlists.map(transformPlaylist) };
-    }
-    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => genreTracks(g.name, 12)));
-    const result = await songsOrChart(roundRobin([...merged, ...genreLists], limit + 8), limit);
-    const [albums, playlists] = await Promise.all([getEditorialReleases(8), searchPlaylists(genres[0]?.name || "popular", 8)]);
-    return { ...result, albums: albums.map(transformAlbum), playlists: playlists.map(transformPlaylist) };
+    if (merged.length >= 6) return { songs: await withDeezer(dedupeTracks(merged.map(deezerTrack)).slice(0, limit)) };
+    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => getGenreTracks(Number(g.id), 12)));
+    return songsOrChart(roundRobin([...merged, ...genreLists], limit + 8), limit);
   };
 
 /**
@@ -220,14 +187,9 @@ const madeForYouSongs = (artists: string[], genres: { id: number | string }[], l
     const relatedIds = related.map((a: any) => a?.id).filter(Boolean).slice(0, 6) as number[];
     const relatedTops = await Promise.all(relatedIds.map((id) => getArtistTopTracks(id, 4)));
     const merged = roundRobin([...radios, ...relatedTops], limit + 10);
-    if (merged.length >= 6) {
-      const [albums, playlists] = await Promise.all([getEditorialReleases(8), searchPlaylists(artists[0] || "popular", 8)]);
-      return { songs: await withDeezer(dedupeTracks(merged.map(deezerTrack), true).slice(0, limit)), albums: albums.map(transformAlbum), playlists: playlists.map(transformPlaylist) };
-    }
-    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => genreTracks(g.name, 12)));
-    const result = await songsOrChart(roundRobin([...merged, ...genreLists], limit + 8), limit, true);
-    const [albums, playlists] = await Promise.all([getEditorialReleases(8), searchPlaylists(genres[0]?.name || "popular", 8)]);
-    return { ...result, albums: albums.map(transformAlbum), playlists: playlists.map(transformPlaylist) };
+    if (merged.length >= 6) return { songs: await withDeezer(dedupeTracks(merged.map(deezerTrack), true).slice(0, limit)) };
+    const genreLists = await Promise.all(genres.slice(0, 2).map((g) => getGenreTracks(Number(g.id), 12)));
+    return songsOrChart(roundRobin([...merged, ...genreLists], limit + 8), limit, true);
   };
 
 /** Made For You — recommended albums (kept for genre-specific album rows). */
@@ -238,7 +200,7 @@ const madeForYouAlbums = (artists: string[], genres: { id: number | string }[], 
     const names = related.map((a: any) => a?.name).filter(Boolean).slice(0, 4);
     const lists = await Promise.all([
       ...names.map((n: string) => searchAlbums(n, 6)),
-      ...genres.slice(0, 2).map((g) => genreAlbums(g.name, 10)),
+      ...genres.slice(0, 2).map((g) => getGenreChartAlbums(Number(g.id), 10)),
     ]);
     let albums = roundRobin(lists, limit).map(transformAlbum);
     if (albums.length < 4) albums = (await getEditorialReleases(limit)).map(transformAlbum);
@@ -250,7 +212,7 @@ const madeForYouArtists = (artists: string[], genres: { id: number | string }[],
     const ids = (await Promise.all(artists.slice(0, 4).map(resolveArtistId))).filter(Boolean) as number[];
     const lists = await Promise.all([
       ...ids.map((id) => getArtistRelated(id, 8)),
-      ...genres.slice(0, 2).map((g) => searchArtists(`${g.name} popular artists`, 10)),
+      ...genres.slice(0, 2).map((g) => getGenreChartArtists(Number(g.id), 10)),
     ]);
     let rows = roundRobin(lists, limit + 6);
     if (rows.length < 4) rows = await searchArtists(artists[0] || "top artists", limit);
@@ -266,7 +228,7 @@ const madeForYouArtists = (artists: string[], genres: { id: number | string }[],
 
 const madeForYouPlaylists = (genres: { id: number | string; name: string }[], limit = 20) =>
   async (): Promise<SectionResult> => {
-    const lists = await Promise.all(genres.slice(0, 3).map((g) => searchPlaylists(`${g.name} popular`, 8)));
+    const lists = await Promise.all(genres.slice(0, 3).map((g) => getGenreChartPlaylists(Number(g.id), 8)));
     let rows = roundRobin(lists, limit);
     if (rows.length < 4) rows = await searchPlaylists(genres[0]?.name || "top hits", limit);
     return { playlists: rows.map(transformPlaylist) };
@@ -282,22 +244,22 @@ const flowMoods = (mood: string, genreName: string, limit = 15) =>
   };
 
 /** New Releases filtered by the listener's genres. */
-const genreReleases = (genreName: string, limit = 20) =>
+const genreReleases = (genreId: number | string, limit = 20) =>
   async (): Promise<SectionResult> => {
-    let rows = await genreAlbums(genreName, limit);
+    let rows = await getGenreReleases(genreId, limit);
     if (rows.length < 4) rows = await getEditorialReleases(limit);
     return { albums: rows.map(transformAlbum) };
   };
 
 /** "Inspired by <newest release>" — seeded by the freshest release we can find. */
-const inspiredByLatest = (genreName: string, limit = 20) =>
+const inspiredByLatest = (genreId: number | string, limit = 20) =>
   async (): Promise<SectionResult> => {
-    const releases = await genreAlbums(genreName, 10);
+    const releases = await getGenreReleases(genreId, 10);
     const newest = releases
       .slice()
       .sort((a: any, b: any) => String(b?.release_date || "").localeCompare(String(a?.release_date || "")))[0];
     const artistName = newest?.artist?.name;
-    if (!artistName) return songsOrChart(await genreTracks(genreName, limit), limit);
+    if (!artistName) return songsOrChart(await getGenreTracks(Number(genreId) || 0, limit), limit);
     const id = await resolveArtistId(artistName);
     const rows = id ? await getArtistRadio(id, limit + 5) : [];
     return {
@@ -306,9 +268,9 @@ const inspiredByLatest = (genreName: string, limit = 20) =>
     };
   };
 
-/** Genre chart searched by the user's selected genre name. */
-const genreChart = (genreName: string, limit = 20) =>
-  async (): Promise<SectionResult> => songsOrChart(await genreTracks(genreName, limit), limit);
+/** Genre chart (`/chart/{genre_id}`). */
+const genreChart = (genreId: number | string, limit = 20) =>
+  async (): Promise<SectionResult> => songsOrChart(await getGenreTracks(Number(genreId) || 0, limit), limit);
 
 /** Similar artists to the user's top artist + their best songs. */
 const similarArtistSongs = (artistName: string, limit = 20) =>
@@ -344,39 +306,30 @@ const editorialSelection = (genreId: number | string, limit = 20) =>
 /** Blend several artist searches so no single artist dominates a row. */
 const mixOfArtists = (seeds: string[], suffix: string, limit = 20) => async (): Promise<SectionResult> => {
   const pool = Array.from(new Set([...seeds, ...getTopSignalArtists(8)])).filter(Boolean);
-  if (!pool.length) {
-    const chart = await getChart(limit).catch(() => []);
-    const [albums, playlists] = await Promise.all([getEditorialReleases(6), searchPlaylists("popular", 6)]);
-    return {
-      songs: chart.map(deezerTrack).slice(0, limit),
-      albums: albums.map(transformAlbum),
-      playlists: playlists.map(transformPlaylist),
-    };
-  }
+  if (!pool.length) return { songs: await ytTrendingSongs(limit) };
   const chosen = pool.slice(0, 3);
-  const ids = (await Promise.all(chosen.map(resolveArtistId))).filter(Boolean) as number[];
-  const lists = await Promise.all(ids.map((id) => suffix.includes("deep") ? getArtistRadio(id, 10) : getArtistTopTracks(id, 10)));
-  const merged = roundRobin(lists, limit + 8).map(deezerTrack).filter((track) => track.title !== "Unknown");
-  if (merged.length) {
-    const albumQuery = chosen[0] || "popular";
-    const [albums, playlists] = await Promise.all([
-      searchAlbums(albumQuery, 8),
-      searchPlaylists(albumQuery, 8),
-    ]);
-    return {
-      songs: await withDeezer(dedupeTracks(merged, true).slice(0, limit)),
-      albums: albums.slice(0, 6).map(transformAlbum),
-      playlists: playlists.slice(0, 6).map(transformPlaylist),
-    };
+  const lists = await Promise.all(chosen.map((a) => ytSongs(`${a} ${suffix}`, Math.ceil(limit / chosen.length) + 4)));
+  const seen = new Set<string>();
+  const out: Track[] = [];
+  for (let i = 0; out.length < limit; i++) {
+    let added = false;
+    for (const list of lists) {
+      const t = list[i];
+      if (!t || seen.has(t.id)) continue;
+      seen.add(t.id);
+      out.push(t);
+      added = true;
+      if (out.length >= limit) break;
+    }
+    if (!added) break;
   }
-  return songsOrChart(await getChart(limit), limit);
+  return { songs: out };
 };
 
 export interface FeedInput {
   followedArtists: string[];
   followedGenres: { id: number | string; name: string }[];
   recentSeed?: Track | null;
-  country?: string;
 }
 
 function pool<T>(arr: T[]): T[] { return arr.filter(Boolean); }
@@ -388,21 +341,11 @@ function pool<T>(arr: T[]): T[] { return arr.filter(Boolean); }
 export function pinnedSections(input: FeedInput): SectionDescriptor[] {
   const artists = taste(input.followedArtists);
   const genres = input.followedGenres;
-  let countryName = input.country || "";
-  try {
-    const saved = JSON.parse(localStorage.getItem("onboarding") || "{}");
-    countryName ||= localStorage.getItem("routenet_country") || (typeof saved.country === "string" ? saved.country : "");
-  } catch {}
-  const countryCode = countryName === "United Kingdom" ? "GB" : countryName === "United States" ? "US" : countryName === "Nigeria" ? "NG" : countryName === "Ghana" ? "GH" : countryName === "Kenya" ? "KE" : countryName === "South Africa" ? "ZA" : countryName === "Canada" ? "CA" : countryName === "Australia" ? "AU" : countryName === "Brazil" ? "BR" : countryName === "France" ? "FR" : countryName === "Germany" ? "DE" : countryName === "India" ? "IN" : countryName === "Japan" ? "JP" : countryName === "Mexico" ? "MX" : countryName === "Philippines" ? "PH" : countryName === "Jamaica" ? "JM" : "";
   return pool<SectionDescriptor | null>([
     { id: "p-made-for-you", title: "Made For You", subtitle: "Songs picked from the artists you play", kind: "songlist",
       load: madeForYouSongs(artists, genres, 20) },
     { id: "p-top-picks", title: "Top Picks For You", subtitle: "Your strongest matches right now", kind: "songs",
       load: topPicks(artists, genres, 20) },
-    { id: "p-fresh-discoveries", title: "Fresh Discoveries", subtitle: "New sounds from Deezer", kind: "songs",
-      load: freshDiscoveries(genres, artists, 20) },
-    countryCode ? { id: "p-local-heroes", title: `Local Heroes • ${countryName}`, subtitle: "Popular music from your country", kind: "songs",
-      load: regionalChartRow(countryCode, 20) } : null,
   ]) as SectionDescriptor[];
 }
 
@@ -411,6 +354,7 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
   const artists = taste(input.followedArtists);
   const genres = input.followedGenres;
   const top = artists[0] || "";
+  const country = (typeof navigator !== "undefined" && navigator.language?.split("-")[1]) || "US";
 
   return pool<SectionDescriptor | null>([
     { id: "dz-daily-flow", title: "Your Daily Flow", subtitle: "An endless station built around your taste", kind: "songs",
@@ -436,13 +380,13 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
       title: `New in ${g.name}`,
       subtitle: "Fresh releases in your genre",
       kind: "albums" as SectionKind,
-      load: genreReleases(g.name, 20),
+      load: genreReleases(g.id, 20),
     })),
     ...genres.slice(0, 3).map((g) => ({
       id: `dz-inspired-${g.id}`,
       title: `Inspired by the latest ${g.name} release`,
       kind: "songs" as SectionKind,
-      load: inspiredByLatest(g.name, 20),
+      load: inspiredByLatest(g.id, 20),
     })),
 
     // Genre charts
@@ -451,7 +395,7 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
       title: `${g.name} Chart`,
       subtitle: "Biggest songs in your genre",
       kind: "songs" as SectionKind,
-      load: genreChart(g.name, 20),
+      load: genreChart(g.id, 20),
     })),
     ...genres.slice(0, 2).map((g) => ({
       id: `dz-sel-${g.id}`,
@@ -468,6 +412,7 @@ function personalizedDeezerSections(input: FeedInput): SectionDescriptor[] {
 
     // Charts
     { id: "dz-global-chart", title: "Global Chart", subtitle: "Top 25 worldwide", kind: "songs", load: globalChartRow(25) },
+    { id: "dz-regional-chart", title: "Charting Near You", kind: "songs", load: regionalChartRow(country, 20) },
     { id: "dz-global-list", title: "Worldwide Top Songs", kind: "songlist", load: globalChartRow(16) },
   ]) as SectionDescriptor[];
 }
@@ -529,12 +474,9 @@ function globalSections(input: FeedInput): SectionDescriptor[] {
 
     // ---- Moods (song rows — no YouTube playlists on the homepage) ----
     { id: "mix-late-night", title: "Late Night", kind: "songs", load: songs(q("late night songs"), 15) },
-    { id: "mix-workout", title: "Workout • Rap", kind: "songs", load: songs("rap workout gym motivation", 20) },
-    { id: "mix-workout-pop", title: "Workout • Pop", kind: "songs", load: songs("pop workout dance cardio energy", 20) },
-    { id: "mix-workout-afrobeats", title: "Workout • Afrobeats", kind: "songs", load: songs("afrobeats workout amapiano gym energy", 20) },
-    g1 ? { id: "mix-workout-genre", title: `Workout • ${g1}`, kind: "songs", load: songs(`${g1} workout motivation gym`, 20) } : null,
-    { id: "mix-focus", title: "Motivational Flow", kind: "songs", load: songs(q("motivational rap workout focus"), 20) },
-    { id: "mix-chill", title: "Chill & Unwind", kind: "songs", load: songs(q("chill r&b lo-fi acoustic unwind"), 20) },
+    { id: "mix-workout", title: "Workout", kind: "songs", load: songs(q("workout songs"), 15) },
+    { id: "mix-focus", title: "Focus Flow", kind: "songs", load: songs(q("focus songs"), 15) },
+    { id: "mix-chill", title: "Chill & Unwind", kind: "songs", load: songs(q("chill songs"), 15) },
     { id: "mix-party", title: "Party Mixes", kind: "songs", load: songs(q("party songs"), 15) },
     { id: "mix-weekend", title: "Weekend Vibes", kind: "songs", load: songs(q("weekend songs"), 15) },
 
@@ -744,18 +686,17 @@ function deezerPlaylistSections(input: FeedInput): SectionDescriptor[] {
   const g = input.followedGenres;
   const g1 = g[0]?.name || "";
   const g2 = g[1]?.name || g1;
-  const q = (suffix: string, genre = g1) => `${genre ? genre + " " : ""}${suffix}`.trim();
   return [
     { id: "dzpl-editorial", title: "Your top mixes", subtitle: "", kind: "playlists",
       load: deezerPlaylistRow("deezer editorial hits", 0, 20) },
-    { id: "dzpl-charts", title: "Top Charts", subtitle: "What the world is streaming", kind: "songs",
-      load: songs(q("top charting hits popular songs 2026"), 20) },
+    { id: "dzpl-charts", title: "Popular playlists", subtitle: "What the world is streaming", kind: "playlists",
+      load: deezerPlaylistRow("top charts playlist", 0, 20) },
     { id: "dzpl-genre", title: g1 ? `${g1} Playlists` : "Playlists For Your Taste", kind: "playlists",
       load: deezerPlaylistRow(`${g1 || "popular"} playlist`, g[0]?.id ?? 0, 20) },
-    { id: "dzpl-mood", title: "Chill & Unwind", subtitle: "Slow beats and relaxed cuts", kind: "songs",
-      load: songs(q(`${g2 ? g2 + " " : ""}chill r&b lo-fi acoustic unwind songs`), 20) },
-    { id: "dzpl-workout", title: "Workout", subtitle: "Workout and energy boosters", kind: "songs",
-      load: songs(q("workout motivational energy rap dance songs"), 20) },
+    { id: "dzpl-mood", title: "Mood", subtitle: "Chill, focus, party — pick a feeling", kind: "playlists",
+      load: deezerPlaylistRow(`${g2 ? g2 + " " : ""}mood playlist`, null, 20) },
+    { id: "dzpl-workout", title: "Workout", subtitle: "Workout and energy boosters", kind: "playlists",
+      load: deezerPlaylistRow("workout energy playlist", null, 20) },
   ] as SectionDescriptor[];
 }
 
@@ -851,8 +792,7 @@ export function buildFeed(input: FeedInput, userSeed = "anon"): SectionDescripto
   // Made For You + Top Picks always sit directly under the quick-access grid.
   const pinned = pinnedSections(input);
   const pinnedIds = new Set(pinned.map((s) => s.id));
-  const pinnedTitles = new Set(["made for you", "top picks for you", "fresh discoveries"]);
-  const base = deferVideos([...pinned, ...mixed.filter((s) => !pinnedIds.has(s.id) && !pinnedTitles.has(s.title.toLowerCase()))]);
+  const base = deferVideos([...pinned, ...mixed.filter((s) => !pinnedIds.has(s.id))]);
   return insertArtistRows(base, circleArtistSections(input));
 }
 

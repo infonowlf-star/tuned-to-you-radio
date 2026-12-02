@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import type { Track } from "@/data/mockData";
 
 const KEY = "tunestream_listening_history_v1";
-const STATS_KEY = "tunestream_listening_stats_v1";
 const CAP = 40;
 const EVENT = "listening-history-updated";
 
@@ -15,20 +14,6 @@ function read(): Track[] {
 
 export function getListeningHistory(): Track[] { return read(); }
 
-export function getListeningStats(): Record<string, { plays: number; completed: number; skipped: number }> {
-  try { return JSON.parse(localStorage.getItem(STATS_KEY) || "{}") || {}; } catch { return {}; }
-}
-
-export function recordListeningOutcome(track: Track, outcome: "play" | "complete" | "skip") {
-  if (!track?.id) return;
-  const stats = getListeningStats();
-  const current = stats[track.id] || { plays: 0, completed: 0, skipped: 0 };
-  if (outcome === "complete") current.completed += 1;
-  else if (outcome === "skip") current.skipped += 1;
-  else current.plays += 1;
-  stats[track.id] = current;
-  try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
-}
 
 export function recordListen(track: Track) {
   if (!track?.id) return;

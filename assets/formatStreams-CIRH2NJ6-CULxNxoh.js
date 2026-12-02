@@ -1,1 +1,0 @@
-function i(e){if(e==null)return"";if(typeof e=="string"){const t=Number(e);return!Number.isFinite(t)||t<=0?"":t.toLocaleString()}return typeof e!="number"||!Number.isFinite(e)||e<=0?"":e.toLocaleString()}export{i};

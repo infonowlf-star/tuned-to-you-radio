@@ -9,7 +9,6 @@ import type { Track } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { DesktopSyncModal } from "@/components/player/DesktopSyncModal";
 import { QrCode } from "lucide-react";
-import { promptPwaInstall } from "@/registerAppPwa";
 
 type Row =
   | { kind: "suggest"; text: string }
@@ -161,7 +160,7 @@ export function DesktopTopBar() {
       <button onClick={() => navigate("/premium")} className="hidden h-8 rounded-full bg-foreground px-4 text-sm font-bold text-background transition-transform hover:scale-105 xl:block">
         Explore Premium
       </button>
-      <button onClick={() => void promptPwaInstall().then((accepted) => { if (!accepted) navigate("/settings"); })} className="hidden items-center gap-1.5 px-2 text-sm font-bold text-muted-foreground hover:text-foreground xl:flex">
+      <button onClick={() => navigate("/settings")} className="hidden items-center gap-1.5 px-2 text-sm font-bold text-muted-foreground hover:text-foreground xl:flex">
         <ArrowDownCircle className="h-4 w-4" /> Install App
       </button>
       <button aria-label="Sync with phone" title="Scan with your phone to sync" onClick={() => window.dispatchEvent(new Event("open-desktop-sync"))} className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:text-foreground"><QrCode className="h-5 w-5" /></button>

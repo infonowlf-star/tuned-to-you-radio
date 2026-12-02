@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, ReactNode } from "react";
 import { Track } from "@/data/mockData";
 import { unlockMediaPlayback } from "@/lib/mediaUnlock";
-import { recordListen, recordListeningOutcome } from "@/hooks/useListeningHistory";
+import { recordListen } from "@/hooks/useListeningHistory";
 import {
   buildRadioQueue,
   expandRadioQueue,
@@ -80,7 +80,6 @@ function dedupeTracks(tracks: Track[]): Track[] {
 
 function recordAdvancedTrack(track: Track) {
   recordListen(track);
-  recordListeningOutcome(track, "play");
   markPlayed(track);
 }
 
@@ -136,15 +135,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .then((queue) => {
         if (queue.length < 2 || token !== discoveryToken.current) return;
         setState((p) => {
-          if (p.currentTrack?.id !== track.id) return p;
-          const retained = p.queue.filter((item, index) => index < 12 && item.id !== track.id);
-          const fresh = queue.filter((item) => item.id !== track.id && !retained.some((existing) => existing.id === item.id));
-          const merged: Track[] = [track];
-          for (let i = 0; i < Math.max(retained.length, fresh.length); i++) {
-            if (i < fresh.length) merged.push(fresh[i]);
-            if (i < retained.length) merged.push(retained[i]);
-          }
-          return { ...p, queue: dedupeTracks(merged).slice(0, 100) };
+          if (p.currentTrack?.id !== track.id) return p; // user moved on
+          return { ...p, queue: dedupeTracks(queue) };
         });
       })
       .catch(() => {});
@@ -214,47 +206,27 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     markPlayed(track);
     shuffleHistoryRef.current.clear();
     queueModeRef.current = "radio";
-
+    // Restructure instead of restarting: if the song is already queued, keep
+    // the songs after it and only top up in the background when running low.
     const live = liveQueueRef.current;
-    const existingIndex = live.findIndex((item) => item.id === track.id);
-
-    if (existingIndex >= 0) {
-      setState((prev) => {
-        const index = prev.queue.findIndex((item) => item.id === track.id);
-        return { ...prev, currentTrack: track, currentVideo: null, isPlaying: true, progress: 0, isVideoMode: false, queue: index >= 0 ? prev.queue : prev.queue };
-      });
+    const at = live.findIndex((t) => t.id === track.id);
+    const rest = at >= 0 ? live.slice(at) : [];
+    if (rest.length >= 6) {
+      setState((prev) => ({ ...prev, currentTrack: track, currentVideo: null, isPlaying: true, progress: 0, isVideoMode: false, queue: rest }));
+      if (rest.length < 15) extendQueue(track);
       return;
     }
-
-    setState((prev) => {
-      const currentIndex = prev.currentTrack
-        ? prev.queue.findIndex((item) => item.id === prev.currentTrack?.id)
-        : -1;
-      const insertIndex = currentIndex >= 0 ? currentIndex + 1 : prev.queue.length;
-      const sameArtist = prev.currentTrack
-        ? artistKey(prev.currentTrack.artist) === artistKey(track.artist)
-        : false;
-      const queue = [...prev.queue];
-      if (!queue.some((item) => item.id === track.id)) queue.splice(insertIndex, 0, track);
-
-      buildRadioQueue(track)
-        .then((recommendations) => {
-          if (!recommendations.length) return;
-          const freshCount = sameArtist ? 3 : 5;
-          const existingIds = new Set(queue.map((item) => item.id));
-          const fresh = recommendations
-            .filter((item) => item.id !== track.id && !existingIds.has(item.id))
-            .slice(0, freshCount);
-          for (let i = fresh.length - 1; i >= 0; i--) {
-            queue.splice(insertIndex + 1 + i, 0, fresh[i]);
-          }
-          setState((current) => ({ ...current, queue: dedupeTracks(queue).slice(0, 100) }));
-        })
-        .catch(() => {});
-
-      return { ...prev, currentTrack: track, currentVideo: null, isPlaying: true, progress: 0, isVideoMode: false, queue };
-    });
-  }, [extendQueue]);
+    setState((prev) => ({
+      ...prev,
+      currentTrack: track,
+      currentVideo: null,
+      isPlaying: true,
+      progress: 0,
+      isVideoMode: false,
+      queue: [track],
+    }));
+    buildRecommendations(track, sourceList);
+  }, [buildRecommendations, extendQueue]);
 
   /**
    * Ordered collection playback (album / playlist / artist top songs):
@@ -415,13 +387,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setProgress = useCallback((currentTime: number, duration: number) => {
-    setState((prev) => {
-      const progress = duration > 0 ? currentTime / duration : 0;
-      if (progress >= 0.95 && prev.currentTrack) {
-        recordListeningOutcome(prev.currentTrack, "complete");
-      }
-      return { ...prev, progress, duration };
-    });
+    setState((prev) => ({
+      ...prev,
+      progress: duration > 0 ? currentTime / duration : 0,
+      duration,
+    }));
   }, []);
 
   const toggleShuffle = useCallback(() => {

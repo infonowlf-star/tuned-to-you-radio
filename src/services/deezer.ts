@@ -135,15 +135,6 @@ export function transformAlbum(a: any) {
 }
 
 /** Search Deezer albums (used for every album row on the homepage). */
-export async function searchTracks(query: string, limit = 20) {
-  try {
-    const d = await call("searchTrack", { query, limit });
-    return d?.data || [];
-  } catch {
-    return [];
-  }
-}
-
 export async function searchAlbums(query: string, limit = 20) {
   try {
     const d = await call("searchAlbum", { query, limit });

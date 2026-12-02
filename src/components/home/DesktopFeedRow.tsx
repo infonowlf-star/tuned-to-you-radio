@@ -60,6 +60,7 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
     return () => io.disconnect();
   }, [section, state, key]);
 
+  if (state === "empty") return null;
   const round = section.kind === "artists";
 
   let items: React.ReactNode = null;
@@ -86,17 +87,13 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
   }
 
   return (
-    <section ref={ref} className="mb-10 min-h-[240px]">
+    <section ref={ref} className="mb-10">
       <div className="mb-4 flex items-end justify-between">
         <h2 className="text-2xl font-bold tracking-tight text-foreground hover:underline">{data?.title || section.title}</h2>
         <span className="text-sm font-bold text-muted-foreground hover:underline">Show all</span>
       </div>
-      <div className="no-scrollbar -mx-3 flex min-h-[180px] overflow-x-auto">
-        {state === "empty" ? (
-          <p className="flex h-[180px] items-center px-3 text-sm font-medium text-muted-foreground">
-            No items available right now.
-          </p>
-        ) : items ?? Array.from({ length: 6 }).map((_, i) => <Skel key={i} round={round} />)}
+      <div className="no-scrollbar -mx-3 flex overflow-x-auto">
+        {items ?? Array.from({ length: 6 }).map((_, i) => <Skel key={i} round={round} />)}
       </div>
     </section>
   );

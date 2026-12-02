@@ -2,7 +2,7 @@
   "name": "routenet",
   "private": true,
   "version": "0.0.0",
-  "homepage": "https://philemontech.github.io/routenet",
+  "homepage": "https://infonowlf-star.github.io/routenet",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -97,6 +97,6 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^5.4.19",
-    "vitest": "^2.1.9"
+    "vitest": "^5.0.4"
   }
 }
