@@ -5,7 +5,7 @@ import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
 import { PastelMixCard, pickVariant } from "./PastelMixCard";
 import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
-import { getAlbumTracks, transformTrack } from "@/services/deezer";
+import { getAlbumTracks, getChart, transformTrack } from "@/services/deezer";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
 import { ThisIsCard } from "@/components/home/cards/ThisIsCard";
 import { DiscoverWeeklyCard } from "@/components/home/cards/DiscoverWeeklyCard";
@@ -47,9 +47,23 @@ export function HomeSectionRow({ section, onPlay }: Props) {
         io.disconnect();
         setState("loading");
         cached<SectionResult>(cacheKey, SECTION_TTL, () => section.load())
-          .then((res) => {
-            setData(res);
-            setState(countItems(res) > 0 ? "loaded" : "empty");
+          .then(async (res) => {
+            if (countItems(res) > 0) {
+              setData(res);
+              setState("loaded");
+              return;
+            }
+            const chart = await getChart(20).catch(() => []);
+            const fallback = chart.map((track: any) => ({
+              id: `deezer-${track.id}`,
+              title: track.title || track.title_short || "Unknown",
+              artist: track.artist?.name || "Unknown",
+              album: track.album?.title || "",
+              artwork: track.album?.cover_big || track.album?.cover_medium || "/placeholder.svg",
+              duration: track.duration || 0,
+            }));
+            setData(fallback.length ? { songs: fallback } : res);
+            setState(fallback.length ? "loaded" : "empty");
           })
           .catch(() => setState("empty"));
       }
@@ -124,26 +138,31 @@ export function HomeSectionRow({ section, onPlay }: Props) {
         </SongListColumn>
       ));
     }
-    if (data.songs?.length) {
-      return data.songs.slice(0, 20).map((t, i) => (
-        <SongCard key={t.id} track={t} onClick={() => onPlay(t, data.songs!)} />
-      ));
+    const mixed: React.ReactNode[] = [];
+    const songs = data.songs?.slice(0, 20) || [];
+    const albums = data.albums?.slice(0, 20) || [];
+    const playlists = data.playlists?.slice(0, 20) || [];
+    const artists = data.artists?.slice(0, 20) || [];
+    const max = Math.max(songs.length, albums.length, playlists.length, artists.length);
+    for (let i = 0; i < max && mixed.length < 20; i++) {
+      if (songs[i]) {
+        const track = songs[i];
+        mixed.push(<SongCard key={`song-${track.id}`} track={track} onClick={() => onPlay(track, songs)} />);
+      }
+      if (albums[i]) {
+        const album = albums[i];
+        mixed.push(<PastelMixCard key={`album-${album.id}`} variant="topMix" index={i} badge="ALBUM" title={album.title} images={[album.cover || "/placeholder.svg"]} sub={`Album • ${album.artist}`} onClick={() => navigate(`/album/${String(album.id).replace("deezer-", "")}`)} onPlay={async () => { const rows = await getAlbumTracks(String(album.id).replace("deezer-", "")).catch(() => []); const tr = ((rows as any[]) || []).map((r) => ({ ...transformTrack(r), album: album.title, artwork: album.cover || transformTrack(r).artwork })) as Track[]; if (tr.length) onPlay(tr[0], tr); }} />);
+      }
+      if (playlists[i]) {
+        const playlist = playlists[i];
+        mixed.push(<DeezerPlaylistCard key={`playlist-${playlist.id}`} playlist={playlist} index={i} />);
+      }
+      if (artists[i]) {
+        const artist = artists[i];
+        mixed.push(<ArtistCard key={`artist-${artist.id}`} artist={artist} onClick={() => navigate(`/artist/${encodeURIComponent(artist.name)}`)} />);
+      }
     }
-    if (data.albums?.length) {
-      return data.albums.slice(0, 20).map((a, i) => (
-        <PastelMixCard key={a.id} variant="topMix" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={`Album • ${a.artist}`} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} onPlay={async () => { const rows = await getAlbumTracks(String(a.id).replace("deezer-", "")).catch(() => []); const tr = ((rows as any[]) || []).map((r) => ({ ...transformTrack(r), album: a.title, artwork: a.cover || transformTrack(r).artwork })) as Track[]; if (tr.length) onPlay(tr[0], tr); }} />
-      ));
-    }
-    if (data.playlists?.length) {
-      return data.playlists.slice(0, 20).map((p, i) => (
-        <DeezerPlaylistCard key={p.id} playlist={p} index={i} />
-      ));
-    }
-    if (data.artists?.length) {
-      return data.artists.slice(0, 20).map((a) => (
-        <ArtistCard key={a.id} artist={a} onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />
-      ));
-    }
+    if (mixed.length) return mixed;
     return null;
   })();
 
@@ -201,7 +220,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
           ) : null}
           {state === "empty" ? (
             <p className="flex h-[140px] w-full items-center px-1 text-[13px] font-medium text-muted-foreground">
-              No items available right now.
+              Loading from Deezer…
             </p>
           ) : items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
             section.kind === "videos" ? <VideoSkeleton key={i} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDownCircle, CheckCircle2, ChevronDown, ChevronLeft, Layers, MonitorPlay, MonitorSpeaker, PlusCircle, Heart, Loader2, ListMusic, MessageSquareQuote, Mic2, MoreHorizontal, Pause, Play, Plus, Repeat, Repeat1, Share2, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { ArrowDownCircle, CheckCircle2, ChevronDown, ChevronLeft, Layers, MonitorPlay, MonitorSpeaker, PlusCircle, Heart, Loader2, ListMusic, MessageSquareQuote, Mic2, MoreHorizontal, Pause, Play, Plus, Repeat, Repeat1, Share2, Shuffle, SkipBack, SkipForward, Volume2, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { AddToPlaylistDialog } from "@/components/AddToPlaylistDialog";
@@ -51,6 +51,9 @@ export default function NowPlaying() {
     return (localStorage.getItem("routenet_canvas_mode") as CanvasMode) || "cover";
   });
   const [showCanvasSheet, setShowCanvasSheet] = useState(false);
+  const [showAnimationSheet, setShowAnimationSheet] = useState(false);
+  const [canvasAnimation, setCanvasAnimation] = useState(() => localStorage.getItem("routenet_canvas_animation") || "None");
+  const reducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const selectCanvasMode = (mode: CanvasMode) => {
     setCanvasMode(mode);
@@ -273,6 +276,11 @@ export default function NowPlaying() {
             <Layers className="h-5 w-5" />
             <span className="text-[11px] capitalize">{canvasMode}</span>
           </button>
+          {canvasMode === "metadata" && (
+            <button onClick={() => setShowAnimationSheet(true)} aria-label="Canvas animations" className="text-foreground">
+              <Sparkles className="h-5 w-5" />
+            </button>
+          )}
           <button onClick={() => setShowVolume((v) => !v)} aria-label="Device and volume" className="text-foreground">
             <MonitorSpeaker className="h-5 w-5" />
           </button>
@@ -286,31 +294,20 @@ export default function NowPlaying() {
               <PhoneLyricLine title={currentTrack.title} artist={currentTrack.artist} currentTime={currentTime} onOpen={() => navigate("/lyrics")} />
             </div>
           ) : canvasMode === "metadata" ? (
-            <div className="relative flex h-full w-full items-center justify-center">
-              <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-                {display.artwork ? (
-                  <img src={display.artwork} alt="" className="h-full w-full scale-110 object-cover blur-3xl opacity-50 transition-opacity duration-700" />
-                ) : null}
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/55" />
-              </div>
-              <motion.div
-                key="metadata-view"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="relative z-10 flex aspect-square w-full max-w-[min(84vw,42dvh)] flex-col justify-center rounded-2xl border border-white/10 bg-black/60 p-6 text-left shadow-2xl backdrop-blur-md"
-              >
-                <span className="w-fit rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
-                  Track Info
-                </span>
-                <h2 className="mt-3 line-clamp-2 text-[19px] font-extrabold text-foreground">{display.title}</h2>
-                <p className="mt-1 text-[14px] font-semibold text-foreground/80">{display.artist}</p>
-                <div className="mt-4 space-y-1.5 border-t border-border/30 pt-3 text-[12px] text-muted-foreground">
-                  <p><span className="font-medium text-foreground/70">Album:</span> {display.album || "Single"}</p>
-                  <p><span className="font-medium text-foreground/70">Duration:</span> {formatTime(actualDuration)}</p>
-                  <p><span className="font-medium text-foreground/70">Quality:</span> 320 kbps Lossless</p>
-                </div>
-              </motion.div>
+            <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+              {display.artwork ? (
+                <motion.img
+                  key={display.artwork}
+                  src={display.artwork}
+                  alt=""
+                  initial={{ opacity: 0, scale: 1.12 }}
+                  animate={reducedMotion || canvasAnimation === "None" ? { opacity: 1, scale: 1.02 } : canvasAnimation === "Fade" ? { opacity: [0.55, 1, 0.55], scale: 1.02 } : canvasAnimation === "Shake" ? { x: [0, 4, -4, 2, 0], scale: 1.02 } : canvasAnimation === "Bass React" ? { scale: [1.02, 1.09, 1.02] } : canvasAnimation === "Spin" ? { rotate: [0, 360], scale: 1.12 } : canvasAnimation === "Glitch" ? { x: [0, 3, -3, 0], opacity: [1, 0.82, 1] } : { scale: [1.02, 1.12, 1.02] }}
+                  transition={reducedMotion || canvasAnimation === "None" ? { duration: 1.2, ease: "easeOut" } : canvasAnimation === "Bass React" ? { duration: 0.5, repeat: Infinity } : canvasAnimation === "Spin" ? { duration: 18, repeat: Infinity, ease: "linear" } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-black/85" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_25%,rgba(0,0,0,0.65)_100%)]" />
             </div>
           ) : canvasMode === "animated" ? (
             <motion.div
@@ -485,6 +482,32 @@ export default function NowPlaying() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {showAnimationSheet && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm" onClick={() => setShowAnimationSheet(false)} />
+            <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-elevated">
+              <h3 className="mb-3 text-[17px] font-bold text-foreground">Animations</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {["None","Zoom","Fade","Shake","Bass React","Light Sweep","Particles","Wave","Snow","Spin","Glitch","Genre Auto"].map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => {
+                      setCanvasAnimation(option);
+                      localStorage.setItem("routenet_canvas_animation", option);
+                      setShowAnimationSheet(false);
+                    }}
+                    className={cn("min-h-12 rounded-xl border px-3 py-3 text-left text-[13px] font-bold", canvasAnimation === option ? "border-primary bg-primary/15 text-primary" : "border-border bg-secondary text-foreground")}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showCanvasSheet && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm" onClick={() => setShowCanvasSheet(false)} />
@@ -492,10 +515,9 @@ export default function NowPlaying() {
               <h3 className="mb-3 text-[17px] font-bold text-foreground">Canvas Display Mode</h3>
               <div className="grid gap-2">
                 {[
-                  { mode: "cover" as const, label: "Normal", desc: "Display standard album artwork" },
-                  { mode: "metadata" as const, label: "Artwork Canvas", desc: "Artwork as a full-bleed blurred background" },
-                  { mode: "animated" as const, label: "Animated Canvas", desc: "Zoom, drift, bass, light, and wave effects" },
-                  { mode: "video" as const, label: "Video", desc: "Display synced background video canvas" },
+                  { mode: "cover" as const, label: "Normal", desc: "Standard artwork view" },
+                  { mode: "metadata" as const, label: "Canvas", desc: "Artwork as full-bleed background" },
+                  { mode: "video" as const, label: "Video", desc: "Synced background video canvas" },
                 ].map(({ mode, label, desc }) => (
                   <button
                     key={mode}

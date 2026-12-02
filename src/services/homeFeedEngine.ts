@@ -16,7 +16,7 @@ import {
   getChart, getEditorialReleases, searchAlbums, searchArtists,
   getArtistRelated, getArtistTopTracks, getArtistRadio, getGenreTracks,
   getGenreChartAlbums, getGenreChartPlaylists, getGenreChartArtists,
-  getGenreReleases, getEditorialSelection, getLocalChart, searchPlaylists,
+  getGenreReleases, getEditorialSelection, getLocalChart, searchPlaylists, searchTracks,
   resolveArtistId,
   transformAlbum, transformArtist, transformTrack, transformPlaylist,
 } from "@/services/deezer";
@@ -56,7 +56,11 @@ async function withDeezer(list: Track[]): Promise<Track[]> {
 }
 
 // -------- Loaders (YouTube playback + Deezer metadata) --------
-const songs = (q: string, limit = 20) => async (): Promise<SectionResult> => ({ songs: await withDeezer(await ytSongs(q, limit)) });
+const songs = (q: string, limit = 20) => async (): Promise<SectionResult> => {
+  const deezerRows = await searchTracks(q, limit).catch(() => []);
+  if (deezerRows.length) return { songs: deezerRows.map(deezerTrack).slice(0, limit) };
+  return { songs: await withDeezer(await ytSongs(q, limit).catch(() => [])) };
+};
 const trending = (limit = 20) => async (): Promise<SectionResult> => {
   const list = await ytTrendingSongs(limit);
   return { songs: await withDeezer(list.length ? list : await ytSongs(`trending music ${YEAR}`, limit)) };
@@ -306,24 +310,24 @@ const editorialSelection = (genreId: number | string, limit = 20) =>
 /** Blend several artist searches so no single artist dominates a row. */
 const mixOfArtists = (seeds: string[], suffix: string, limit = 20) => async (): Promise<SectionResult> => {
   const pool = Array.from(new Set([...seeds, ...getTopSignalArtists(8)])).filter(Boolean);
-  if (!pool.length) return { songs: await ytTrendingSongs(limit) };
+  if (!pool.length) return songsOrChart(await getChart(limit), limit);
   const chosen = pool.slice(0, 3);
-  const lists = await Promise.all(chosen.map((a) => ytSongs(`${a} ${suffix}`, Math.ceil(limit / chosen.length) + 4)));
-  const seen = new Set<string>();
-  const out: Track[] = [];
-  for (let i = 0; out.length < limit; i++) {
-    let added = false;
-    for (const list of lists) {
-      const t = list[i];
-      if (!t || seen.has(t.id)) continue;
-      seen.add(t.id);
-      out.push(t);
-      added = true;
-      if (out.length >= limit) break;
-    }
-    if (!added) break;
+  const ids = (await Promise.all(chosen.map(resolveArtistId))).filter(Boolean) as number[];
+  const lists = await Promise.all(ids.map((id) => suffix.includes("deep") ? getArtistRadio(id, 10) : getArtistTopTracks(id, 10)));
+  const merged = roundRobin(lists, limit + 8).map(deezerTrack).filter((track) => track.title !== "Unknown");
+  if (merged.length) {
+    const albumQuery = chosen[0] || "popular";
+    const [albums, playlists] = await Promise.all([
+      searchAlbums(albumQuery, 8),
+      searchPlaylists(albumQuery, 8),
+    ]);
+    return {
+      songs: await withDeezer(dedupeTracks(merged, true).slice(0, limit)),
+      albums: albums.slice(0, 6).map(transformAlbum),
+      playlists: playlists.slice(0, 6).map(transformPlaylist),
+    };
   }
-  return { songs: out };
+  return songsOrChart(await getChart(limit), limit);
 };
 
 export interface FeedInput {
@@ -341,11 +345,21 @@ function pool<T>(arr: T[]): T[] { return arr.filter(Boolean); }
 export function pinnedSections(input: FeedInput): SectionDescriptor[] {
   const artists = taste(input.followedArtists);
   const genres = input.followedGenres;
+  let countryName = "";
+  try {
+    const saved = JSON.parse(localStorage.getItem("onboarding") || "{}");
+    countryName = typeof saved.country === "string" ? saved.country : "";
+  } catch {}
+  const countryCode = countryName === "United Kingdom" ? "GB" : countryName === "United States" ? "US" : countryName === "Nigeria" ? "NG" : countryName === "Ghana" ? "GH" : countryName === "Kenya" ? "KE" : countryName === "South Africa" ? "ZA" : countryName === "Canada" ? "CA" : countryName === "Australia" ? "AU" : countryName === "Brazil" ? "BR" : countryName === "France" ? "FR" : countryName === "Germany" ? "DE" : countryName === "India" ? "IN" : countryName === "Japan" ? "JP" : countryName === "Mexico" ? "MX" : countryName === "Philippines" ? "PH" : countryName === "Jamaica" ? "JM" : "";
   return pool<SectionDescriptor | null>([
     { id: "p-made-for-you", title: "Made For You", subtitle: "Songs picked from the artists you play", kind: "songlist",
       load: madeForYouSongs(artists, genres, 20) },
     { id: "p-top-picks", title: "Top Picks For You", subtitle: "Your strongest matches right now", kind: "songs",
       load: topPicks(artists, genres, 20) },
+    { id: "p-fresh-discoveries", title: "Fresh Discoveries", subtitle: "New sounds from Deezer", kind: "songs",
+      load: songs(`fresh discoveries ${genres[0]?.name || "new music"} ${YEAR}`, 20) },
+    countryCode ? { id: "p-local-heroes", title: `Local Heroes • ${countryName}`, subtitle: "Popular music from your country", kind: "songs",
+      load: regionalChartRow(countryCode, 20) } : null,
   ]) as SectionDescriptor[];
 }
 
