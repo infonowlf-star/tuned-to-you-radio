@@ -72,6 +72,7 @@ export default function Home() {
     })),
     [prefs],
   );
+  const followedGenreNames = useMemo(() => followedGenres.map((genre) => genre.name), [followedGenres]);
 
   const hasPrefs = followedArtists.length > 0 || followedGenres.length > 0;
   // Frozen at mount: playing a song must NOT rebuild the feed (that collapsed
@@ -175,7 +176,7 @@ export default function Home() {
       <div className="hidden lg:block">
         <div className="px-8 pt-4">
           {sections[0] && <DesktopFeedRow section={sections[0]} onPlay={handlePlay} />}
-          <StartListening onPlay={handlePlay} />
+          <StartListening onPlay={handlePlay} artists={followedArtists} genres={followedGenreNames} />
           {sections[1] && <DesktopFeedRow section={sections[1]} onPlay={handlePlay} />}
           {sections[2] && <DesktopFeedRow section={sections[2]} onPlay={handlePlay} />}
           <JumpBackIn onPlay={handlePlay} />
@@ -200,7 +201,7 @@ export default function Home() {
         <p className="px-1 text-[13px] font-medium leading-[18px] text-muted-foreground">Daily mixes, artist radios, and new releases curated for your taste.</p>
         <QuickAccessGrid />
         {visibleSections[0] && <HomeSectionRow section={visibleSections[0]} onPlay={handlePlay} />}
-        <StartListening onPlay={handlePlay} />
+        <StartListening onPlay={handlePlay} artists={followedArtists} genres={followedGenreNames} />
         {visibleSections[1] && <HomeSectionRow section={visibleSections[1]} onPlay={handlePlay} />}
         {visibleSections[2] && <HomeSectionRow section={visibleSections[2]} onPlay={handlePlay} />}
         <JumpBackIn onPlay={handlePlay} />

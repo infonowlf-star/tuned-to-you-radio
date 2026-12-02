@@ -3,11 +3,16 @@ import { MoreVertical } from "lucide-react";
 import type { Track } from "@/data/mockData";
 import { getTopSignalArtists } from "@/services/tasteEvents";
 import { getListeningHistory } from "@/hooks/useListeningHistory";
-import { resolveArtistId, getArtistTopTracks, getChart, searchTracks, transformTrack } from "@/services/deezer";
+import { resolveArtistId, getArtistTopTracks, getArtistRadio, getArtistRelated, getChart, searchTracks, transformTrack } from "@/services/deezer";
 
 /** "Start listening" — swipeable columns of 3, 2 and 1 song rows. */
-export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[]) => void }) {
+export function StartListening({ onPlay, artists: preferredArtists = [], genres: preferredGenres = [] }: {
+  onPlay: (t: Track, source: Track[]) => void;
+  artists?: string[];
+  genres?: string[];
+}) {
   const [songs, setSongs] = useState<Track[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let off = false;
@@ -19,38 +24,51 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
         .map((genre: any) => typeof genre === "string" ? genre : genre?.name)
         .filter(Boolean);
       const artists = Array.from(new Set([
+        ...preferredArtists,
         ...onboardingArtists,
         ...getTopSignalArtists(4),
         ...getListeningHistory().map((track) => track.artist),
       ])).filter(Boolean).slice(0, 6);
-      let out: Track[] = [];
-      for (const name of artists) {
-        if (out.length >= 9) break;
-        const id = await resolveArtistId(name).catch(() => null);
-        if (!id) continue;
-        const rows = await getArtistTopTracks(id, 4).catch(() => []);
-        out.push(...((rows as any[]) || []).slice(0, 3).map(transformTrack) as Track[]);
-      }
-      const seen = new Set<string>();
-      out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-      if (out.length < 6) {
-        const seedQueries = [...onboardingGenres.slice(0, 3).map((genre) => `${genre} hits`), "popular top hits"];
-        for (const query of seedQueries) {
-          if (out.length >= 6) break;
-          const rows = await searchTracks(query, 8).catch(() => []);
-          out.push(...rows.slice(0, 4).map(transformTrack) as Track[]);
+      const genres = Array.from(new Set([...preferredGenres, ...onboardingGenres])).filter(Boolean).slice(0, 4);
+      const artistIds = (await Promise.all(artists.slice(0, 4).map((name) => resolveArtistId(name).catch(() => null))))
+        .filter(Boolean) as number[];
+      const [radios, related, artistTops, genreRows] = await Promise.all([
+        Promise.all(artistIds.slice(0, 3).map((id) => getArtistRadio(id, 8).catch(() => []))),
+        Promise.all(artistIds.slice(0, 3).map((id) => getArtistRelated(id, 5).catch(() => []))),
+        Promise.all(artistIds.slice(0, 2).map((id) => getArtistTopTracks(id, 6).catch(() => []))),
+        Promise.all(genres.slice(0, 3).map((genre) => searchTracks(`${genre} popular songs`, 8).catch(() => []))),
+      ]);
+      const relatedIds = related.flat().map((artist: any) => artist?.id).filter(Boolean).slice(0, 6);
+      const relatedTops = await Promise.all(relatedIds.map((id) => getArtistTopTracks(id, 4).catch(() => [])));
+      const lists = [...radios, ...relatedTops, ...artistTops, ...genreRows];
+      const candidates: Track[] = [];
+      for (let index = 0; index < 12 && candidates.length < 18; index++) {
+        for (const list of lists) {
+          if (list[index]) candidates.push(transformTrack(list[index]) as Track);
         }
       }
-      if (out.length < 3) {
+      let out = uniqueTracks(candidates).slice(0, 6);
+      if (out.length < 6) {
         const chart = await getChart(20).catch(() => []);
-        out.push(...(chart as any[]).slice(0, 6).map(transformTrack) as Track[]);
+        out = uniqueTracks([...out, ...(chart as any[]).map((track) => transformTrack(track) as Track)]).slice(0, 6);
       }
-      const finalSeen = new Set<string>();
-      out = out.filter((t) => { const k = `${t.title}|${t.artist}`.toLowerCase(); if (finalSeen.has(k)) return false; finalSeen.add(k); return true; });
-      if (!off) setSongs(out.slice(0, 6));
+      if (!off) {
+        setSongs(out);
+        setLoading(false);
+      }
     })();
     return () => { off = true; };
-  }, []);
+  }, [preferredArtists, preferredGenres]);
+
+  function uniqueTracks(tracks: Track[]) {
+    const seen = new Set<string>();
+    return tracks.filter((track) => {
+      const key = `${track.artist}|${track.title}`.toLowerCase();
+      if (!track.title || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
 
   if (songs.length === 0) {
     return (
@@ -59,7 +77,7 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
           <p className="text-[13px] text-muted-foreground">Jump into a session based on your tastes</p>
           <h2 className="text-[22px] font-bold leading-tight tracking-tight text-foreground">Start listening</h2>
         </div>
-        <div className="flex h-20 items-center text-[13px] font-medium text-muted-foreground">Popular tracks are loading.</div>
+        <div className="flex h-20 items-center text-[13px] font-medium text-muted-foreground">{loading ? "Finding tracks from your artists and genres…" : "No Deezer tracks are available right now."}</div>
       </section>
     );
   }
