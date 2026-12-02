@@ -468,6 +468,7 @@ export default function Onboarding() {
       completedAt: new Date().toISOString(),
     };
     saveOnboarding(onboardingData);
+    if (country) localStorage.setItem("routenet_country", country);
     localStorage.setItem("routenet-onboarded", "true");
     try {
       const { data: { user } } = await supabase.auth.getUser();

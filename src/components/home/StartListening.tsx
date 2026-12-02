@@ -15,7 +15,9 @@ export function StartListening({ onPlay }: { onPlay: (t: Track, source: Track[])
       let onboarding: any = {};
       try { onboarding = JSON.parse(localStorage.getItem("onboarding") || "{}"); } catch {}
       const onboardingArtists = (onboarding.artists || []).map((artist: any) => typeof artist === "string" ? artist : artist?.name).filter(Boolean);
-      const onboardingGenres = (onboarding.genres || []).map((genre: any) => typeof genre === "string" ? genre : genre?.name).filter(Boolean);
+      const onboardingGenres = [...(onboarding.genres || []), ...(onboarding.subgenres || [])]
+        .map((genre: any) => typeof genre === "string" ? genre : genre?.name)
+        .filter(Boolean);
       const artists = Array.from(new Set([
         ...onboardingArtists,
         ...getTopSignalArtists(4),

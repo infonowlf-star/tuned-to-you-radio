@@ -67,12 +67,13 @@ const SUBGENRE_QUERY_MAP: Record<string, string> = {
 function parseLegacyPrefs(raw: string): OnboardingPrefs | null {
   try {
     const parsed = JSON.parse(raw);
-    const genres = Array.isArray(parsed.genres) ? parsed.genres.filter(Boolean) : [];
-    const artists = Array.isArray(parsed.artists) ? parsed.artists.filter(Boolean) : [];
-    const subgenres = Array.isArray(parsed.subgenres) ? parsed.subgenres.filter(Boolean) : [];
+    const genres = Array.isArray(parsed.genres) ? parsed.genres.map((g: any) => typeof g === "string" ? g : g?.name).filter(Boolean) : [];
+    const artists = Array.isArray(parsed.artists) ? parsed.artists.map((a: any) => typeof a === "string" ? a : a?.name).filter(Boolean) : [];
+    const subgenres = Array.isArray(parsed.subgenres) ? parsed.subgenres.map((s: any) => typeof s === "string" ? s : s?.name).filter(Boolean) : [];
     const age = typeof parsed.age === "string" ? parsed.age : "";
-    if (genres.length === 0 && artists.length === 0) return null;
-    return { genres, artists, subgenres, age };
+    const country = typeof parsed.country === "string" ? parsed.country : "";
+    if (genres.length === 0 && artists.length === 0 && !country) return null;
+    return { genres, artists, subgenres, age, country };
   } catch {
     return null;
   }
@@ -92,7 +93,7 @@ function parseOnboardingPrefs(raw: string): OnboardingPrefs | null {
       : [];
     const age = typeof parsed.ageRange === "string" ? parsed.ageRange : typeof parsed.age === "string" ? parsed.age : "";
     const country = typeof parsed.country === "string" ? parsed.country : typeof parsed.location === "string" ? parsed.location : "";
-    if (genres.length === 0 && artists.length === 0) return null;
+    if (genres.length === 0 && artists.length === 0 && !country) return null;
     return { genres, artists, subgenres, age, country };
   } catch {
     return null;
@@ -101,14 +102,17 @@ function parseOnboardingPrefs(raw: string): OnboardingPrefs | null {
 
 function readStoredPrefs(): OnboardingPrefs | null {
   try {
-    const legacy = localStorage.getItem("tunestream-prefs");
-    if (legacy) {
-      const prefs = parseLegacyPrefs(legacy);
-      if (prefs) return prefs;
-    }
     const onboarding = localStorage.getItem("onboarding");
     if (onboarding) {
       const prefs = parseOnboardingPrefs(onboarding);
+      if (prefs) {
+        const country = localStorage.getItem("routenet_country") || prefs.country;
+        return { ...prefs, country };
+      }
+    }
+    const legacy = localStorage.getItem("tunestream-prefs");
+    if (legacy) {
+      const prefs = parseLegacyPrefs(legacy);
       if (prefs) return prefs;
     }
   } catch {
@@ -135,9 +139,10 @@ export function useOnboardingPrefs() {
             .eq("user_id", user.id)
             .single();
           if (data?.bio) {
-            const parsed = JSON.parse(data.bio);
-            if (parsed.genres || parsed.artists) {
-              setPrefs({ ...parsed, subgenres: parsed.subgenres || [] } as OnboardingPrefs);
+            const cloudPrefs = parseOnboardingPrefs(data.bio);
+            const localPrefs = readStoredPrefs();
+            if (cloudPrefs || localPrefs) {
+              setPrefs({ ...cloudPrefs, ...localPrefs } as OnboardingPrefs);
               setLoading(false);
               return;
             }

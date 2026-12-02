@@ -5,7 +5,7 @@ import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
 import { PastelMixCard, pickVariant } from "./PastelMixCard";
 import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
-import { getAlbumTracks, getChart, transformTrack } from "@/services/deezer";
+import { getAlbumTracks, getChart, searchTracks, transformTrack } from "@/services/deezer";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
 import { ThisIsCard } from "@/components/home/cards/ThisIsCard";
 import { DiscoverWeeklyCard } from "@/components/home/cards/DiscoverWeeklyCard";
@@ -36,7 +36,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
   const initial = peekCached<SectionResult>(cacheKey);
   const [data, setData] = useState<SectionResult | null>(initial);
   const [state, setState] = useState<"idle" | "loading" | "loaded" | "empty">(
-    initial ? (countItems(initial) > 0 ? "loaded" : "empty") : "idle",
+    initial && countItems(initial) > 0 ? "loaded" : "idle",
   );
 
   useEffect(() => {
@@ -53,19 +53,39 @@ export function HomeSectionRow({ section, onPlay }: Props) {
               setState("loaded");
               return;
             }
-            const chart = await getChart(20).catch(() => []);
-            const fallback = chart.map((track: any) => ({
+            let fallback = await getChart(20).catch(() => []);
+            if (!fallback.length) fallback = await searchTracks(section.title, 20).catch(() => []);
+            const tracks = fallback.map((track: any) => ({
               id: `deezer-${track.id}`,
               title: track.title || track.title_short || "Unknown",
               artist: track.artist?.name || "Unknown",
               album: track.album?.title || "",
               artwork: track.album?.cover_big || track.album?.cover_medium || "/placeholder.svg",
               duration: track.duration || 0,
+              preview: track.preview,
             }));
-            setData(fallback.length ? { songs: fallback } : res);
-            setState(fallback.length ? "loaded" : "empty");
+            setData(tracks.length ? { songs: tracks } : res);
+            setState(tracks.length ? "loaded" : "empty");
           })
-          .catch(() => setState("empty"));
+          .catch(async () => {
+            const chart = await getChart(20).catch(() => []);
+            const rows = chart.length ? chart : await searchTracks(section.title, 20).catch(() => []);
+            const tracks = rows.map((track: any) => ({
+              id: `deezer-${track.id}`,
+              title: track.title || track.title_short || "Unknown",
+              artist: track.artist?.name || "Unknown",
+              album: track.album?.title || "",
+              artwork: track.album?.cover_big || track.album?.cover_medium || "/placeholder.svg",
+              duration: track.duration || 0,
+              preview: track.preview,
+            }));
+            if (tracks.length) {
+              setData({ songs: tracks });
+              setState("loaded");
+            } else {
+              setState("empty");
+            }
+          });
       }
     }, { rootMargin: "400px 0px" });
     io.observe(el);
@@ -83,7 +103,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
     if (!data) return null;
     // Radio, Top Picks, Featured and Made For You use the pastel 3-photo cards.
     const pastel = /(radio|featured|mix|inspired|made for you)/i.test(`${section.title} ${data.title || ""}`) && !/top picks/i.test(section.title);
-    if (pastel && data.songs?.length) {
+    if (pastel && data.songs?.length && !data.albums?.length && !data.playlists?.length) {
       const songs = data.songs;
       const groups: Track[][] = [];
       for (let i = 0; i < Math.min(songs.length, 24); i += 3) groups.push(songs.slice(i, i + 3));
@@ -187,7 +207,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       </div>
       <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-0.5 scrollbar-hide snap-x snap-mandatory lg:-mx-2 lg:px-2">
         <div className="flex items-start gap-4">
-          {(section.kind === "playlists" || /(made for you|playlists|top picks)/i.test(section.title)) && featuredArtistName ? (
+          {section.kind === "playlists" && featuredArtistName ? (
             <ThisIsCard
               artistName={featuredArtistName}
               artistImage={featuredArtistImage}
@@ -197,10 +217,10 @@ export function HomeSectionRow({ section, onPlay }: Props) {
               }}
             />
           ) : null}
-          {/(fresh discoveries|new releases|weekly)/i.test(section.title) ? (
+          {/(made for you|fresh discoveries|new releases|weekly)/i.test(section.title) ? (
             <DiscoverWeeklyCard
-              title="Release Radar"
-              subtitle="Catch recent singles and albums from artists in your rotation."
+              title={/made for you/i.test(section.title) ? "Made For You" : "Release Radar"}
+              subtitle={/made for you/i.test(section.title) ? "A personal mix from your selected artists and genres." : "Catch recent singles and albums from artists in your rotation."}
               onPlay={async () => {
                 if (data?.songs?.length) {
                   onPlay(data.songs[0], data.songs);
@@ -220,7 +240,7 @@ export function HomeSectionRow({ section, onPlay }: Props) {
           ) : null}
           {state === "empty" ? (
             <p className="flex h-[140px] w-full items-center px-1 text-[13px] font-medium text-muted-foreground">
-              Loading from Deezer…
+              Deezer recommendations are temporarily unavailable.
             </p>
           ) : items ?? Array.from({ length: section.kind === "videos" ? 3 : section.kind === "songlist" ? 2 : 6 }).map((_, i) =>
             section.kind === "videos" ? <VideoSkeleton key={i} />

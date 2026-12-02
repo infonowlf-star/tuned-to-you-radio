@@ -63,7 +63,10 @@ export default function Home() {
 
   const followedArtists = useMemo(() => (prefs?.artists as string[] | undefined) || [], [prefs]);
   const followedGenres = useMemo(
-    () => (((prefs as any)?.genres as any[] | undefined) || []).map((g, i) => ({
+    () => [
+      ...((((prefs as any)?.genres as any[] | undefined) || [])),
+      ...((((prefs as any)?.subgenres as any[] | undefined) || [])),
+    ].map((g, i) => ({
       id: typeof g === "object" ? (g.id ?? i) : i,
       name: typeof g === "object" ? String(g.name ?? g) : String(g),
     })),
@@ -79,9 +82,9 @@ export default function Home() {
   const seedKey = recentSeed ? `${recentSeed.title}|${recentSeed.artist}` : "";
 
   const sections: SectionDescriptor[] = useMemo(
-    () => buildFeed({ followedArtists, followedGenres, recentSeed }, userSeed),
+    () => buildFeed({ followedArtists, followedGenres, recentSeed, country: prefs?.country }, userSeed),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [followedArtists, followedGenres, seedKey, userSeed],
+    [followedArtists, followedGenres, seedKey, userSeed, prefs?.country],
   );
 
   const [filter, setFilter] = useState<HomeFilter>(persisted.filter);
