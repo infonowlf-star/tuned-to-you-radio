@@ -228,7 +228,10 @@ export async function getSong(id: string): Promise<OfflineSong | undefined> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");
     const req = tx.objectStore(STORE_NAME).get(id);
-    req.onsuccess = () => resolve((req.result as OfflineSong[]).filter((song) => !song.id.startsWith(CACHED_METADATA_PREFIX)));
+    req.onsuccess = () => {
+      const song = req.result as OfflineSong | undefined;
+      resolve(song && !song.id.startsWith(CACHED_METADATA_PREFIX) ? song : undefined);
+    };
     req.onerror = () => reject(req.error);
   });
 }

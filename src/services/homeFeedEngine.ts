@@ -686,6 +686,7 @@ function deezerPlaylistSections(input: FeedInput): SectionDescriptor[] {
   const g = input.followedGenres;
   const g1 = g[0]?.name || "";
   const g2 = g[1]?.name || g1;
+  const q = (suffix: string, genre = g1) => `${genre ? genre + " " : ""}${suffix}`.trim();
   return [
     { id: "dzpl-editorial", title: "Your top mixes", subtitle: "", kind: "playlists",
       load: deezerPlaylistRow("deezer editorial hits", 0, 20) },
