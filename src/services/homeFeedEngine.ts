@@ -175,7 +175,7 @@ async function songsOrChart(rows: any[], limit: number, skipHeard = false): Prom
 /* ------------------------------------------------------------------ */
 
 /** Your Daily Flow — an endless personal radio built from top artists + genres. */
-const dailyFlow = (artists: string[], genres: { id: number | string }[], limit = 25) =>
+const dailyFlow = (artists: string[], genres: { id: number | string; name: string }[], limit = 25) =>
   async (): Promise<SectionResult> => {
     const seeds = artists.slice(0, 3);
     const ids = (await Promise.all(seeds.map(resolveArtistId))).filter(Boolean) as number[];
@@ -190,7 +190,7 @@ const dailyFlow = (artists: string[], genres: { id: number | string }[], limit =
  * global chart is deliberately avoided when we know the listener's artists,
  * so nothing unrelated to their taste can leak into the row.
  */
-const topPicks = (artists: string[], genres: { id: number | string }[], limit = 20) =>
+const topPicks = (artists: string[], genres: { id: number | string; name: string }[], limit = 20) =>
   async (): Promise<SectionResult> => {
     const ids = (await Promise.all(artists.slice(0, 6).map(resolveArtistId))).filter(Boolean) as number[];
     const tops = await Promise.all(ids.map((id) => getArtistTopTracks(id, 5)));
@@ -212,7 +212,7 @@ const topPicks = (artists: string[], genres: { id: number | string }[], limit = 
  * Made For You — songs (not albums) drawn from artists close to the ones the
  * listener actually plays, skipping anything already heard.
  */
-const madeForYouSongs = (artists: string[], genres: { id: number | string }[], limit = 20) =>
+const madeForYouSongs = (artists: string[], genres: { id: number | string; name: string }[], limit = 20) =>
   async (): Promise<SectionResult> => {
     const ids = (await Promise.all(artists.slice(0, 4).map(resolveArtistId))).filter(Boolean) as number[];
     const radios = await Promise.all(ids.map((id) => getArtistRadio(id, 12)));
@@ -231,7 +231,7 @@ const madeForYouSongs = (artists: string[], genres: { id: number | string }[], l
   };
 
 /** Made For You — recommended albums (kept for genre-specific album rows). */
-const madeForYouAlbums = (artists: string[], genres: { id: number | string }[], limit = 20) =>
+const madeForYouAlbums = (artists: string[], genres: { id: number | string; name: string }[], limit = 20) =>
   async (): Promise<SectionResult> => {
     const ids = (await Promise.all(artists.slice(0, 3).map(resolveArtistId))).filter(Boolean) as number[];
     const related = (await Promise.all(ids.map((id) => getArtistRelated(id, 6)))).flat();
@@ -245,7 +245,7 @@ const madeForYouAlbums = (artists: string[], genres: { id: number | string }[], 
     return { albums };
   };
 
-const madeForYouArtists = (artists: string[], genres: { id: number | string }[], limit = 20) =>
+const madeForYouArtists = (artists: string[], genres: { id: number | string; name: string }[], limit = 20) =>
   async (): Promise<SectionResult> => {
     const ids = (await Promise.all(artists.slice(0, 4).map(resolveArtistId))).filter(Boolean) as number[];
     const lists = await Promise.all([

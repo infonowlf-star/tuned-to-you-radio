@@ -232,7 +232,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         : -1;
       const insertIndex = currentIndex >= 0 ? currentIndex + 1 : prev.queue.length;
       const sameArtist = prev.currentTrack
-        ? artistKey(prev.currentTrack.artist) === artistKey(track.artist)
+        ? artistKey(prev.currentTrack) === artistKey(track)
         : false;
       const queue = [...prev.queue];
       if (!queue.some((item) => item.id === track.id)) queue.splice(insertIndex, 0, track);

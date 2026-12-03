@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronLeft, Search, Settings2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { usePlayer } from "@/context/PlayerContext";
 
 // Discovery components
 import { GreetingBanner } from "@/components/discover/GreetingBanner";
@@ -19,6 +20,7 @@ import { SmartShuffleToggle } from "@/components/discover/SmartShuffleToggle";
 
 export default function Discover() {
   const navigate = useNavigate();
+  const { playTrack } = usePlayer();
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isGeneratingPlaylist, setIsGeneratingPlaylist] = useState(false);
 
@@ -67,7 +69,7 @@ export default function Discover() {
       <GreetingBanner />
 
       {/* Jump Back In - Quick resume */}
-      <JumpBackIn />
+      <JumpBackIn onPlay={(track, source) => playTrack(track, source)} />
 
       {/* Mood Selector */}
       <MoodSelector selectedMood={selectedMood} onMoodSelect={handleMoodSelect} />
