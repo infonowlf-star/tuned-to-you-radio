@@ -1,4 +1,3 @@
-import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Play } from "lucide-react";
@@ -6,7 +5,7 @@ import type { Track } from "@/data/mockData";
 import type { SectionDescriptor, SectionResult } from "@/services/homeFeedEngine";
 import { cached, peekCached } from "@/services/homeCache";
 import { PastelMixCard } from "./PastelMixCard";
-import { SongCard } from "./cards/UnifiedCards";
+import { SongCard, PlaylistCard } from "./cards/UnifiedCards";
 import { getAlbumTracks, transformTrack } from "@/services/deezer";
 
 const TTL = 6 * 60 * 60 * 1000;
@@ -81,7 +80,13 @@ export function DesktopFeedRow({ section, onPlay }: { section: SectionDescriptor
     }
     else if (songs.length) items = songs.slice(0, 20).map((t, i) => <SongCard key={t.id} track={t} onClick={() => onPlay(t, songs)} />);
     else if (data.albums?.length) items = data.albums.slice(0, 20).map((a, i) => <PastelMixCard key={a.id} variant="topMix" index={i} badge="ALBUM" title={a.title} images={[a.cover || "/placeholder.svg"]} sub={`Album • ${a.artist}`} onClick={() => navigate(`/album/${String(a.id).replace("deezer-", "")}`)} onPlay={async () => { const rows = await getAlbumTracks(String(a.id).replace("deezer-", "")).catch(() => []); const tr = ((rows as any[]) || []).map((r) => ({ ...transformTrack(r), album: a.title, artwork: a.cover || transformTrack(r).artwork })) as Track[]; if (tr.length) onPlay(tr[0], tr); }} />);
-    else if (data.playlists?.length) items = data.playlists.slice(0, 20).map((p, i) => <DeezerPlaylistCard key={p.id} playlist={p} index={i} />);
+    else if (data.playlists?.length) items = data.playlists.slice(0, 20).map((p) => (
+      <PlaylistCard
+        key={p.id}
+        playlist={p}
+        onClick={() => navigate(`/playlist/${String(p.id).replace("deezer-", "")}`)}
+      />
+    ));
     else if (data.artists?.length) items = data.artists.slice(0, 20).map((a) => <Card key={a.id} round img={a.picture} title={a.name} sub="Artist" onClick={() => navigate(`/artist/${encodeURIComponent(a.name)}`)} />);
   }
 

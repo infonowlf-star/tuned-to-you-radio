@@ -4,7 +4,6 @@ import type { SectionDescriptor, SectionResult } from "@/services/homeFeedEngine
 import type { Track } from "@/data/mockData";
 import { cached, peekCached } from "@/services/homeCache";
 import { PastelMixCard, pickVariant } from "./PastelMixCard";
-import { DeezerPlaylistCard } from "./DeezerPlaylistCard";
 import { getAlbumTracks, getChart, searchTracks, transformTrack } from "@/services/deezer";
 import { AlbumCard as UAlbumCard, SongCard, PlaylistCard, ArtistCard, CardSkeleton, SongListRow, SongListColumn, AlbumListRow, MusicVideoListItem, VideoListColumn, ListSkeleton, VideoSkeleton } from "./cards/UnifiedCards";
 import { ThisIsCard } from "@/components/home/cards/ThisIsCard";
@@ -175,7 +174,13 @@ export function HomeSectionRow({ section, onPlay }: Props) {
       }
       if (playlists[i]) {
         const playlist = playlists[i];
-        mixed.push(<DeezerPlaylistCard key={`playlist-${playlist.id}`} playlist={playlist} index={i} />);
+        mixed.push(
+          <PlaylistCard
+            key={`playlist-${playlist.id}`}
+            playlist={playlist}
+            onClick={() => navigate(`/playlist/${String(playlist.id).replace("deezer-", "")}`)}
+          />
+        );
       }
       if (artists[i]) {
         const artist = artists[i];
