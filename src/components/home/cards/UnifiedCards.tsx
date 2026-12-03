@@ -8,7 +8,7 @@ import type { Track } from "@/data/mockData";
  * Responsive card width — roughly 2 cards on phones, 3 on tablets and
  * 4 on desktop, with a small peek so the row reads as scrollable.
  */
-const CARD_W = "w-[calc((100vw-48px)/1.84)] min-w-[164px] max-w-[210px] sm:w-[170px] sm:max-w-none md:w-[170px] lg:w-[180px] xl:w-[185px] 2xl:w-[190px] lg:max-w-[190px]";
+const CARD_W = "w-[calc((100vw-56px)/2.4)] min-w-[155px] max-w-[195px] sm:w-[170px] sm:max-w-none md:w-[175px] lg:w-[185px] xl:w-[190px]";
 /** Premium Spotify-grade artwork frame: soft graphite base, deep drop shadow. */
 /** Neon fallbacks shown while artwork loads (instead of flat black). */
 const NEON = [
@@ -327,12 +327,11 @@ export function ArtistCard({ artist, onClick }: {
 }
 
 export function CardSkeleton({ round = false }: { round?: boolean }) {
-  const [neon] = useState(() => NEON[skelIdx++ % NEON.length]);
   return (
     <div className={cn("shrink-0", CARD_W)}>
-      <div className={cn("aspect-square animate-pulse opacity-80", neon, round ? "rounded-full" : "rounded-[4px]")} />
-      <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-secondary/60" />
-      <div className="mt-1 h-3 w-1/2 animate-pulse rounded bg-secondary/40" />
+      <div className={cn("aspect-square animate-pulse bg-neutral-900/80 border border-white/5", round ? "rounded-full" : "rounded-[4px]")} />
+      <div className="mt-2.5 h-3.5 w-3/4 animate-pulse rounded bg-neutral-800/70" />
+      <div className="mt-1.5 h-3 w-1/2 animate-pulse rounded bg-neutral-800/40" />
     </div>
   );
 }

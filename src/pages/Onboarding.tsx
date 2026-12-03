@@ -33,6 +33,7 @@ type Step =
   | "subgenres"
   | "artists"
   | "similar"
+  | "country"
   | "notifications"
   | "mood"
   | "done";
@@ -43,6 +44,7 @@ const STEP_ORDER: Step[] = [
   "genres",
   "subgenres",
   "artists",
+  "country",
   "notifications",
   "done",
 ];
@@ -324,6 +326,9 @@ export default function Onboarding() {
     friendActivity: false,
   });
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
+  const [country, setCountry] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("onboarding") || "{}").country || ""; } catch { return ""; }
+  });
   const [signingIn, setSigningIn] = useState<"google" | "email" | null>(null);
   const stepIdx = STEP_ORDER.indexOf(step);
   const goto = (s: Step) => setStep(s);
@@ -458,10 +463,12 @@ export default function Onboarding() {
       subgenres: selectedSubgenres,
       artists: selectedArtists,
       moods: selectedMoods,
+      country,
       notifPrefs,
       completedAt: new Date().toISOString(),
     };
     saveOnboarding(onboardingData);
+    if (country) localStorage.setItem("routenet_country", country);
     localStorage.setItem("routenet-onboarded", "true");
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -781,6 +788,34 @@ export default function Onboarding() {
                 <button
                   onClick={() => goto("notifications")}
                   className="mt-4 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {step === "country" && (
+              <div className="flex min-h-[70vh] flex-col rounded-[30px] p-5 backdrop-blur-xl sm:p-6">
+                <div className="mb-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">Step 4</p>
+                  <h1 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">Choose your country</h1>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">Local Heroes will be based on the music scene near you.</p>
+                <div className="mt-6 grid grid-cols-2 gap-2 overflow-y-auto pb-3 sm:grid-cols-3">
+                  {["United States","United Kingdom","Canada","Nigeria","Ghana","Kenya","South Africa","France","Germany","Brazil","Mexico","Japan","India","Australia","Philippines","Jamaica"].map((name) => (
+                    <button
+                      key={name}
+                      onClick={() => setCountry(name)}
+                      className={`h-12 rounded-xl border px-3 text-xs font-semibold transition-colors ${country === name ? "border-primary bg-primary/20 text-foreground" : "border-white/10 bg-secondary/40 text-foreground/80 hover:border-primary/30"}`}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  disabled={!country}
+                  onClick={() => goto("notifications")}
+                  className="mt-auto h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Continue
                 </button>

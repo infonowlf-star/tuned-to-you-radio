@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { SpotifyDesktopHome } from "@/components/home/SpotifyDesktopHome";
 import { StartListening } from "@/components/home/StartListening";
 import { PodcastRow } from "@/components/home/PodcastRow";
+import { DesktopFeedRow } from "@/components/home/DesktopFeedRow";
+import { JumpBackIn } from "@/components/discover/JumpBackIn";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -61,12 +63,16 @@ export default function Home() {
 
   const followedArtists = useMemo(() => (prefs?.artists as string[] | undefined) || [], [prefs]);
   const followedGenres = useMemo(
-    () => (((prefs as any)?.genres as any[] | undefined) || []).map((g, i) => ({
+    () => [
+      ...((((prefs as any)?.genres as any[] | undefined) || [])),
+      ...((((prefs as any)?.subgenres as any[] | undefined) || [])),
+    ].map((g, i) => ({
       id: typeof g === "object" ? (g.id ?? i) : i,
       name: typeof g === "object" ? String(g.name ?? g) : String(g),
     })),
     [prefs],
   );
+  const followedGenreNames = useMemo(() => followedGenres.map((genre) => genre.name), [followedGenres]);
 
   const hasPrefs = followedArtists.length > 0 || followedGenres.length > 0;
   // Frozen at mount: playing a song must NOT rebuild the feed (that collapsed
@@ -77,9 +83,9 @@ export default function Home() {
   const seedKey = recentSeed ? `${recentSeed.title}|${recentSeed.artist}` : "";
 
   const sections: SectionDescriptor[] = useMemo(
-    () => buildFeed({ followedArtists, followedGenres, recentSeed }, userSeed),
+    () => buildFeed({ followedArtists, followedGenres, recentSeed, country: prefs?.country }, userSeed),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [followedArtists, followedGenres, seedKey, userSeed],
+    [followedArtists, followedGenres, seedKey, userSeed, prefs?.country],
   );
 
   const [filter, setFilter] = useState<HomeFilter>(persisted.filter);
@@ -167,7 +173,17 @@ export default function Home() {
     <div ref={scrollRef} className="custom-scrollbar relative min-h-screen overflow-y-auto pb-28 lg:min-h-0 lg:pb-8">
       <div aria-hidden className="hidden" style={{ background: "var(--gradient-hero)" }} />
       <div className="hidden px-6 pt-4 lg:block"><h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{greeting()}</h1><div className="mb-4"><HomeFilterPills value={filter} onChange={setFilter} /></div><QuickAccessGrid /></div>
-      <div className="hidden lg:block"><SpotifyDesktopHome sections={sections} onPlay={handlePlay} /></div>
+      <div className="hidden lg:block">
+        <div className="px-8 pt-4">
+          {sections[0] && <DesktopFeedRow section={sections[0]} onPlay={handlePlay} />}
+          <StartListening onPlay={handlePlay} artists={followedArtists} genres={followedGenreNames} />
+          {sections[1] && <DesktopFeedRow section={sections[1]} onPlay={handlePlay} />}
+          {sections[2] && <DesktopFeedRow section={sections[2]} onPlay={handlePlay} />}
+          <JumpBackIn onPlay={handlePlay} />
+          {sections[3] && <DesktopFeedRow section={sections[3]} onPlay={handlePlay} />}
+        </div>
+        <SpotifyDesktopHome sections={sections.slice(4)} onPlay={handlePlay} />
+      </div>
       <header className="hidden">
         <div className="px-8 pb-3 pt-5">
           <div className="flex items-center justify-between gap-3">
@@ -184,9 +200,14 @@ export default function Home() {
         </div>
         <p className="px-1 text-[13px] font-medium leading-[18px] text-muted-foreground">Daily mixes, artist radios, and new releases curated for your taste.</p>
         <QuickAccessGrid />
-        {visibleSections.map((section, i) => (
+        {visibleSections[0] && <HomeSectionRow section={visibleSections[0]} onPlay={handlePlay} />}
+        <StartListening onPlay={handlePlay} artists={followedArtists} genres={followedGenreNames} />
+        {visibleSections[1] && <HomeSectionRow section={visibleSections[1]} onPlay={handlePlay} />}
+        {visibleSections[2] && <HomeSectionRow section={visibleSections[2]} onPlay={handlePlay} />}
+        <JumpBackIn onPlay={handlePlay} />
+        {visibleSections[3] && <HomeSectionRow section={visibleSections[3]} onPlay={handlePlay} />}
+        {visibleSections.slice(4).map((section, i) => (
           <div key={section.id} className="space-y-7">
-            {i === 1 && <StartListening onPlay={handlePlay} />}
             <HomeSectionRow section={section} onPlay={handlePlay} />
             {i === 4 && <PodcastRow />}
           </div>
