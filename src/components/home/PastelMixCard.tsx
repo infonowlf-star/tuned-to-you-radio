@@ -80,35 +80,19 @@ export function PastelMixCard({ index, badge, title, images, sub, onClick, onPla
       </button>
     );
   }
-  const [main, left, right] = [images[0], images[1] || images[0], images[2] || images[0]];
+  const main = images[0] || "/placeholder.svg";
   return (
     <button onClick={onClick} className="rn-card group w-[calc((100vw-48px)/1.84)] min-w-[164px] max-w-[210px] shrink-0 snap-start text-left sm:w-[170px] sm:max-w-none lg:w-[190px] lg:rounded-md lg:p-3 lg:transition-colors lg:hover:bg-muted">
-      <div className="relative aspect-square w-full overflow-hidden rounded-md shadow-card" style={{ background: BANNERS[bannerIndex(title, index)].bg }}>
-        <span className="absolute left-2 top-2 h-3.5 w-3.5 rounded-full bg-black" />
-        <span className="absolute right-2 top-2 text-[9px] font-extrabold uppercase tracking-[0.2em] text-black/85 lg:text-[10px]">{badge}</span>
-        {variant === "mix" && (
-          <div className="absolute inset-x-0 top-[19%] flex items-center justify-center">
-            <img src={left} alt="" loading="lazy" className="-mr-[14%] aspect-square w-[36%] rounded-full object-cover" />
-            <img src={main} alt="" loading="lazy" className="relative z-10 aspect-square w-[50%] rounded-full border-2 border-white object-cover shadow-lg" />
-            <img src={right} alt="" loading="lazy" className="-ml-[14%] aspect-square w-[36%] rounded-full object-cover" />
-          </div>
-        )}
-        {variant === "album" && (
-          <div className="absolute inset-x-0 top-[14%] flex justify-center">
-            <img src={main} alt="" loading="lazy" className="aspect-square w-[56%] rounded-sm object-cover shadow-xl" />
-          </div>
-        )}
-        {variant === "song" && (
-          <div className="absolute inset-x-0 top-[16%] flex justify-center">
-            <img src={main} alt="" loading="lazy" className="aspect-square w-[52%] rounded-full object-cover shadow-xl" />
-          </div>
-        )}
-        <span className="absolute bottom-2 left-2.5 right-2.5 truncate pr-11 text-[18px] font-extrabold leading-tight tracking-tight text-black lg:text-[20px]">{title}</span>
+      <div className="relative aspect-square w-full overflow-hidden rounded-md bg-secondary shadow-card">
+        <img src={main} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+        <span className="absolute right-2 top-2 rounded-sm bg-background/80 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-foreground lg:text-[10px]">{badge}</span>
         <span role="button" tabIndex={0} aria-label={`Play ${title}`} onClick={(e) => { e.stopPropagation(); (onPlay ?? onClick)(); }} className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-all ${onPlay ? "opacity-100 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`}>
           <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
         </span>
       </div>
-      <p className="mt-2 line-clamp-3 text-[13px] leading-[17px] text-muted-foreground">{sub}</p>
+      <p className="mt-2 line-clamp-1 text-[14px] font-bold leading-[19px] text-foreground">{title}</p>
+      <p className="mt-0.5 line-clamp-2 text-[13px] leading-[17px] text-muted-foreground">{sub}</p>
     </button>
   );
 }
